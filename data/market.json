@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-28T13:24:01+09:00",
- "updated_ts": 1798431841,
+ "updated_at": "2026-12-28T14:03:54+09:00",
+ "updated_ts": 1798434234,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1336.5,
+  "price": 1336.38,
   "prev_close": 1336.25,
-  "chg_pct": 0.02,
+  "chg_pct": 0.01,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -35,9 +35,9 @@
    1331.51,
    1336.33,
    1336.25,
-   1336.5
+   1336.38
   ],
-  "asof": "2026-12-28T13:23:57+09:00"
+  "asof": "2026-12-28T14:03:54+09:00"
  },
  "indices": {
   "NDX": {
@@ -50,6 +50,10 @@
    "chg_pct": 0.5,
    "high52": 31361.37,
    "low52": 22841.42,
+   "div_last": null,
+   "div_last_date": null,
+   "div_per_year": null,
+   "yield_last_pct": null,
    "spark": [
     30501.56,
     31076.44,
@@ -100,6 +104,10 @@
    "chg_pct": 0.71,
    "high52": 7844.52,
    "low52": 6316.91,
+   "div_last": null,
+   "div_last_date": null,
+   "div_per_year": null,
+   "yield_last_pct": null,
    "spark": [
     7666.45,
     7773.95,
@@ -154,6 +162,10 @@
    "low52": 45.31,
    "div_ttm": 7.585,
    "yield_pct": 15.02,
+   "div_last": 0.584,
+   "div_last_date": "2026-11-18",
+   "div_per_year": 12,
+   "yield_last_pct": 13.87,
    "spark": [
     55.67,
     56.43,
@@ -206,6 +218,10 @@
    "low52": 100.28,
    "div_ttm": 3.669,
    "yield_pct": 3.66,
+   "div_last": 0.334,
+   "div_last_date": "2026-12-18",
+   "div_per_year": 12,
+   "yield_last_pct": 3.99,
    "spark": [
     100.41,
     100.45,
@@ -258,6 +274,10 @@
    "low52": 50.52,
    "div_ttm": 7.037,
    "yield_pct": 12.66,
+   "div_last": 0.64,
+   "div_last_date": "2026-12-01",
+   "div_per_year": 12,
+   "yield_last_pct": 13.82,
    "spark": [
     60.81,
     61.19,
@@ -300,7 +320,7 @@
   },
   "GPIQ": {
    "name": "Goldman Sachs Nasdaq-100 Premiu",
-   "long_name": "Goldman Sachs Nasdaq-100 Premiu",
+   "long_name": "Goldman Sachs Nasdaq-100 Premium Income ETF",
    "currency": "USD",
    "exchange": "NasdaqGM",
    "price": 52.84,
@@ -310,6 +330,10 @@
    "low52": 47.55,
    "div_ttm": 5.749,
    "yield_pct": 10.88,
+   "div_last": 0.451,
+   "div_last_date": "2026-12-01",
+   "div_per_year": 12,
+   "yield_last_pct": 10.24,
    "spark": [
     57.61,
     58.41,
@@ -362,6 +386,10 @@
    "low52": 47.51,
    "div_ttm": 6.317,
    "yield_pct": 12.36,
+   "div_last": 0.516,
+   "div_last_date": "2026-11-18",
+   "div_per_year": 12,
+   "yield_last_pct": 12.11,
    "spark": [
     53.28,
     53.87,
@@ -414,6 +442,10 @@
    "low52": 27.28,
    "div_ttm": 1.057,
    "yield_pct": 3.04,
+   "div_last": 0.28,
+   "div_last_date": "2026-12-09",
+   "div_per_year": 4,
+   "yield_last_pct": 3.22,
    "spark": [
     32.66,
     32.72,
@@ -466,6 +498,10 @@
    "low52": 578.46,
    "div_ttm": 7.701,
    "yield_pct": 1.13,
+   "div_last": 2.044,
+   "div_last_date": "2026-12-21",
+   "div_per_year": 4,
+   "yield_last_pct": 1.2,
    "spark": [
     702.35,
     712.32,

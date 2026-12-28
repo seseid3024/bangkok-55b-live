@@ -177,6 +177,16 @@ def fetch_chart(symbol: str, rng: str = "1y") -> dict:
     divs = (res.get("events") or {}).get("dividends") or {}
     div_ttm = sum(float(v.get("amount", 0.0)) for v in divs.values()) if divs else 0.0
     yld = (div_ttm / price * 100.0) if div_ttm > 0 and price > 0 else None
+    # 가장 최근 분배금 1회가 이어진다고 볼 때의 배당률. 분배금이 줄거나 늘면 최근 1년 합계보다 먼저 반영된다.
+    div_last = div_last_date = div_per_year = yld_last = None
+    if divs:
+        rows = sorted((int(v.get("date", 0)), float(v.get("amount", 0.0))) for v in divs.values())
+        n = len(rows)
+        div_per_year = 12 if n >= 10 else 4 if n >= 3 else max(n, 1)
+        div_last = rows[-1][1]
+        div_last_date = datetime.fromtimestamp(rows[-1][0], tz=KST).strftime("%Y-%m-%d")
+        if div_last > 0 and price > 0:
+            yld_last = div_last * div_per_year / price * 100.0
 
     asof = datetime.fromtimestamp(int(rmt), tz=KST).isoformat() if rmt else None
 
@@ -193,6 +203,10 @@ def fetch_chart(symbol: str, rng: str = "1y") -> dict:
         "low52": r2(low52),
         "div_ttm": r4(div_ttm),
         "yield_pct": r2(yld) if yld is not None else None,
+        "div_last": r4(div_last) if div_last is not None else None,
+        "div_last_date": div_last_date,
+        "div_per_year": div_per_year,
+        "yield_last_pct": r2(yld_last) if yld_last is not None else None,
         "spark": downsample([c for _, c in pairs[-60:]], 30),
         "asof": asof,
     }

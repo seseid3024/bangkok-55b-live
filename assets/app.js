@@ -161,28 +161,39 @@
     const fb = (state.holdings.fallback_yield_pct || {})[tk] || 0;
     return (e && e.yield_pct != null) ? e.yield_pct : fb;
   }
+  // 주당 연 배당(달러). 최근 분배금 1회 × 연 횟수를 먼저 쓰고, 그 값이 없으면 최근 1년 합계를 쓴다.
+  function divYear(tk, px) {
+    const e = state.market.etfs[tk];
+    const ttm = (e && e.div_ttm > 0) ? e.div_ttm : px * effYield(tk) / 100;
+    const last = (e && e.div_last > 0 && e.div_per_year > 0) ? e.div_last * e.div_per_year : null;
+    return { last, ttm };
+  }
   function pfStats(key) {
     const H = state.holdings;
     const p = H.portfolios[key];
     const pr = livePrices(false);
-    let inv = 0, grossUsd = 0;
+    let inv = 0, grossUsd = 0, ttmUsd = 0, recent = true;
     const rows = p.positions.map((pos) => {
       const px = pr[pos.ticker];
       const valKrw = pos.shares * px * pr.FX;
       const y = effYield(pos.ticker);
-      grossUsd += pos.shares * px * y / 100;
+      const d = divYear(pos.ticker, px);
+      if (d.last == null) recent = false;
+      grossUsd += pos.shares * (d.last != null ? d.last : d.ttm);
+      ttmUsd += pos.shares * d.ttm;
       inv += valKrw;
       return { ticker: pos.ticker, shares: pos.shares, px, valKrw, yield: y };
     });
     const total = inv + (p.buffer_krw || 0);
     const grossY = grossUsd * pr.FX;
+    const ttmNetM = ttmUsd * pr.FX * (1 - H.tax.us_wht) / 12;
     const tax = H.tax;
     const netY = grossY * (1 - tax.us_wht);
     const localY = grossY * tax.local_of_gross;
     const thaiY = tax.thai_annual_krw;
     const fixedY = H.fixed_yearly_krw;
     const netM = netY / 12, localM = localY / 12, thaiM = thaiY / 12, fixedM = fixedY / 12;
-    return { p, rows, total, inv, grossY, netY, netM, localM, thaiM, fixedM, leftM: netM - localM - thaiM - fixedM };
+    return { p, rows, total, inv, grossY, netY, netM, localM, thaiM, fixedM, leftM: netM - localM - thaiM - fixedM, recent, ttmNetM };
   }
   function triggerInfo() {
     const M = state.market;
@@ -424,7 +435,7 @@
     const leftCls = S.leftM >= 0 ? 'up' : 'down';
     $('#kpiGrid').innerHTML = `
       <div class="kpi"><div class="l">평가액</div><div class="v">${eok(S.total)}</div><div class="s">${PF_NAME[state.portfolio]} · 환율 ${nf(fx, 2)}</div></div>
-      <div class="kpi"><div class="l">세후 월배당 (추정)</div><div class="v">${man(S.netM)}</div><div class="s">연 ${eok(S.netY)} · 미국 15% 뗀 뒤</div></div>
+      <div class="kpi"><div class="l">세후 월배당 (추정)</div><div class="v">${man(S.netM)}</div><div class="s">${S.recent ? `최근 분배금 기준 · 1년 평균 ${man(S.ttmNetM)}` : `최근 1년 평균 기준 · 연 ${eok(S.netY)}`}</div></div>
       <div class="kpi"><div class="l">월 고정비</div><div class="v">${man(S.fixedM)}</div><div class="s">생활 200 · 양육 100 · 보험 13.6 · 안심 3.5</div></div>
       <div class="kpi"><div class="l">월 잔여</div><div class="v ${leftCls}">${(S.leftM >= 0 ? '+' : '−') + man(Math.abs(S.leftM))}</div><div class="s">지방세 · 태국세 뺀 뒤</div></div>`;
 
@@ -589,7 +600,7 @@
       specs = `
         <div class="spec"><div class="sl">1일 등락</div><div class="sv ${cls(e.chg_pct)}">${sgnPct(e.chg_pct)}</div><div class="ss">전일 $${nf(e.prev_close, 2)}</div></div>
         <div class="spec"><div class="sl">52주 고점 대비</div><div class="sv ${ddv < 0 ? 'down' : 'up'}">${pctStr(ddv)}</div><div class="ss">고점 $${nf(e.high52, 2)}</div></div>
-        <div class="spec"><div class="sl">최근 1년 배당률</div><div class="sv">${y.toFixed(2)}%</div><div class="ss">주당 $${(e.div_ttm || 0).toFixed(3)} </div></div>
+        <div class="spec"><div class="sl">배당률</div><div class="sv">${(e.yield_last_pct != null ? e.yield_last_pct : y).toFixed(2)}%</div><div class="ss">${e.div_last ? `최근 분배 $${e.div_last.toFixed(3)} (${md(e.div_last_date)}) · 1년 평균 ${y.toFixed(2)}%` : `최근 1년 주당 $${(e.div_ttm || 0).toFixed(3)}`}</div></div>
         <div class="spec"><div class="sl">52주 범위</div><div class="sv">${rng.toFixed(0)}%</div><div class="rng"><div class="fill" style="width:${rng.toFixed(1)}%"></div><div class="pin" style="left:${rng.toFixed(1)}%"></div></div><div class="rng-lab"><span>${nf(e.low52, 2)}</span><span>${nf(e.high52, 2)}</span></div></div>
         ${holdSpec}`;
     }
@@ -815,7 +826,7 @@
 
     let h = `<div class="cmp-head"><span>월 기준</span><span class="${state.portfolio === 'q9' ? 'on' : ''}">관망안</span><span class="${state.portfolio === 'v8' ? 'on' : ''}">기본형</span></div>`;
     const rows = [
-      ['세후 월배당', fm(A.netM), fm(B.netM), 'big', ''],
+      [A.recent && B.recent ? '세후 월배당 (최근 분배금)' : '세후 월배당 (1년 평균)', fm(A.netM), fm(B.netM), 'big', ''],
       ['지방세', '−' + fm(A.localM), '−' + fm(B.localM), 'dimrow', ''],
       ['태국세', '−' + fm(A.thaiM), '−' + fm(B.thaiM), 'dimrow', ''],
       ['고정비', '−' + fm(A.fixedM), '−' + fm(B.fixedM), 'dimrow', ''],
@@ -1082,6 +1093,7 @@
         </div>${trackChart(tr)}<div class="pl-note">${tr.start} · ${tr.note}</div></div>`;
       a += sec('시장이 30% 빠지면', '평가손실 추정');
       a += `<div class="card">${P.stress.rows.map(([n, v, d]) => `<div class="rule-line"><span>${n}<small>${d}</small></span><b class="down">${v}</b></div>`).join('')}<div class="pl-note">${P.stress.assume}</div></div>`;
+      if (P.check) b += sec(P.check.title, P.check.date) + `<div class="card">${lines(P.check.rows)}<div class="pl-note">${P.check.note}</div></div>`;
       b += sec('기본형 백테스트', '5.50억 출발 · 매도 0') + tiles(bt.items);
       b += sec('고갈 확률', bt.rolling.basis);
       b += `<div class="card"><div class="pl-tbl head"><span>보유 기간</span><span>고갈</span><span>반토막</span></div>${bt.rolling.rows.map(([p, x, h]) => `<div class="pl-tbl"><span>${p}</span><b>${x}</b><b>${h}</b></div>`).join('')}<div class="pl-note">${bt.rolling.note}</div></div>`;
