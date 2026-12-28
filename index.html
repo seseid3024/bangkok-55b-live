@@ -7,7 +7,13 @@
 <meta name="theme-color" content="#0B0E11">
 <title>행복동+</title>
 <link rel="icon" href="./assets/icon.png">
-<link rel="stylesheet" href="./assets/style.css?v=3">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="행복동+">
+<link rel="stylesheet" href="./assets/style.css?v=4">
 </head>
 <body>
 
@@ -162,6 +168,13 @@
   </div>
 </div>
 
-<script src="./assets/app.js?v=3"></script>
+<div class="sheet-back" id="iosSheet" hidden>
+  <div class="sheet" role="dialog" aria-label="아이폰에 설치">
+    <div class="sheet-head"><b>아이폰에 설치</b><button type="button" class="sheet-x" data-action="ios-close" aria-label="닫기">✕</button></div>
+    <div id="iosBody"></div>
+  </div>
+</div>
+
+<script src="./assets/app.js?v=4"></script>
 </body>
 </html>

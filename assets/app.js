@@ -1135,6 +1135,24 @@
     } catch (e) { /* 앱 버전이 낮으면 무시 */ }
     setTimeout(renderAlertSheet, act === 'alert-toggle' ? 0 : 800);
   }
+  /* ------------------------------------------------------------------ */
+  /* 아이폰: 홈 화면에 추가(설치)                                          */
+  /* ------------------------------------------------------------------ */
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const IS_STANDALONE = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  function openIosSheet() {
+    const here = location.origin + location.pathname;
+    const steps = [
+      IS_IOS ? '지금 화면을 <b>사파리</b>로 엽니다 (다른 앱 안에서 열렸다면 사파리로 열기)' : `아이폰 <b>사파리</b>에서 이 주소를 엽니다<br><span class="ios-url">${here}</span>`,
+      '화면 아래 <b>공유</b> 버튼(네모에서 화살표가 올라가는 모양)을 누릅니다',
+      '목록에서 <b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 누릅니다',
+      '홈 화면에 생긴 <b>행복동+</b> 아이콘으로 엽니다',
+    ];
+    $('#iosBody').innerHTML = steps.map((t, i) => `<div class="chk"><span class="n">${i + 1}</span><div class="pl-step">${t}</div></div>`).join('') +
+      '<div class="pl-note">설치하면 앱처럼 전체 화면으로 열리고 시세도 실시간으로 바뀝니다.<br>닫아 둔 동안 오는 알림은 안드로이드 앱에서만 됩니다. 아이폰은 열었을 때 맨 위에 매수 구간이 표시됩니다.</div>';
+    $('#iosSheet').hidden = false;
+  }
+
   function initAlerts() {
     if (!APP) return;
     const btn = $('#alertBtn');
@@ -1154,7 +1172,7 @@
     renderSignals();
     renderPortfolio();
     renderPlan();
-    $('#foot').innerHTML = '시세 Yahoo Finance · 금리 NY Fed · 미 재무부 · 차트 TradingView' + (APP ? '' : '<br><a class="foot-link" href="./dist/happydong-plus.apk">안드로이드 앱 받기</a>');
+    $('#foot').innerHTML = '시세 Yahoo Finance · 금리 NY Fed · 미 재무부 · 차트 TradingView' + ((APP || IS_STANDALONE) ? '' : '<br><a class="foot-link" href="./dist/happydong-plus.apk">안드로이드 앱 받기</a><button type="button" class="foot-link" data-action="ios-open">아이폰 앱 받기</button>');
   }
 
   function switchTab(tab) {
@@ -1196,7 +1214,7 @@
 
   function bindEvents() {
     document.addEventListener('click', (e) => {
-      if (e.target.id === 'alertSheet') { closeAlertSheet(); return; }
+      if (e.target.classList && e.target.classList.contains('sheet-back')) { e.target.hidden = true; return; }
       const tabBtn = e.target.closest('[data-tab]');
       if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
       const el = e.target.closest('[data-action]');
@@ -1236,6 +1254,10 @@
         window.scrollTo(0, 0);
       } else if (act.indexOf('alert-') === 0) {
         onAlertAction(act, el);
+      } else if (act === 'ios-open') {
+        openIosSheet();
+      } else if (act === 'ios-close') {
+        $('#iosSheet').hidden = true;
       }
     });
 
@@ -1310,6 +1332,9 @@
     });
     wsOpen();
     initAlerts();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => { /* 저장본 없이도 동작한다 */ });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
