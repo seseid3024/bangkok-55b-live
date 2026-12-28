@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0E11">
+<title>Bangkok 55B · Live</title>
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark">55</span>
+      <span class="brand-name">BANGKOK <span>5.5억</span></span>
+    </div>
+    <nav class="top-nav" id="topNav">
+      <button data-tab="markets" class="on">Markets</button>
+      <button data-tab="chart">Chart</button>
+      <button data-tab="signals">Signals</button>
+      <button data-tab="portfolio">Portfolio</button>
+    </nav>
+    <div class="top-status" id="topStatus"></div>
+    <button class="refresh-btn" id="refreshBtn" type="button" aria-label="Refresh data" title="데이터 새로고침">
+      <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="tape" id="tvTape"></div>
+
+<main class="wrap">
+
+  <!-- ============ MARKETS ============ -->
+  <section class="panel on" id="panel-markets">
+    <div class="pf-row">
+      <div class="seg" id="pfSeg">
+        <button data-action="pf" data-pf="q9" class="on">QQQI+SGOV</button>
+        <button data-action="pf" data-pf="v8">v8 기본형</button>
+      </div>
+      <span class="trig-badge" id="trigBadge"></span>
+    </div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="m-grid">
+      <div class="m-col">
+        <div class="sec"><span class="k">Rates</span><b>시장 금리</b><span class="meta" id="ratesMeta"></span></div>
+        <div class="card"><div class="rates-grid" id="ratesGrid"></div></div>
+        <div class="sec"><span class="k">Drawdown</span><b>NASDAQ-100 낙폭</b><span class="meta" id="ddMeta"></span></div>
+        <div class="card" id="ddCard"></div>
+        <div class="sec"><span class="k">52W Drawdown</span><b>고점 대비 낙폭</b><span class="meta">ATH 기준</span></div>
+        <div class="card" id="ddRank"></div>
+      </div>
+      <div class="m-col">
+        <div class="sec"><span class="k">Watchlist</span><b>실시간 시세</b><span class="meta">탭 → Chart</span></div>
+        <div class="card" id="watchlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHART ============ -->
+  <section class="panel" id="panel-chart">
+    <div class="sym-bar" id="symBar"></div>
+    <div id="quoteHead"></div>
+    <div class="tv-chart" id="tvChart"></div>
+    <div class="spec-grid" id="chartSpecs"></div>
+  </section>
+
+  <!-- ============ SIGNALS ============ -->
+  <section class="panel" id="panel-signals">
+    <div class="sig-grid">
+      <div class="sig-col">
+        <div class="sec"><span class="k">Order Ticket</span><b>실시간 주문 실행 계산기</b><span class="meta" id="calcMeta"></span></div>
+        <div class="calc-card" id="calcCard">
+          <div id="calcTop"></div>
+          <div id="calcBody"></div>
+          <div id="calcInputs"></div>
+          <div id="calcManual"></div>
+        </div>
+        <div class="sec"><span class="k">Playbook</span><b>매수 비법</b></div>
+        <div class="card" id="playbook"></div>
+      </div>
+      <div class="sig-col">
+        <div class="sec"><span class="k">Principle</span><b>운용 원칙</b></div>
+        <div class="card"><div class="principle" id="principles"></div></div>
+        <div class="sec"><span class="k">Ladder</span><b>하락 3단계 분할 매수</b><span class="meta" id="ladderMeta"></span></div>
+        <div class="trig-rule" id="trigRule"></div>
+        <div id="stages"></div>
+        <div class="sec"><span class="k">Rate Switch</span><b>금리 3.5%↓ 전환 규칙</b></div>
+        <div class="card" id="rateRule"></div>
+        <div class="sec"><span class="k">Target</span><b>전환 완료 후 최종 비중</b></div>
+        <div class="card" id="finalWeights"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PORTFOLIO ============ -->
+  <section class="panel" id="panel-portfolio">
+    <div class="p-grid">
+      <div class="p-col">
+        <div class="sec"><span class="k">Compare</span><b>현금흐름 비교</b><span class="meta">세후 · 월 기준</span></div>
+        <div class="card cmp" id="cmpCard"></div>
+        <div class="sec"><span class="k">Holdings</span><b>보유 비중</b><span class="meta" id="holdMeta"></span></div>
+        <div class="card" id="holdCard"></div>
+      </div>
+      <div class="p-col">
+        <div class="sec"><span class="k">Snapshot</span><b>더리치 실측 주수 동기화</b></div>
+        <div class="card" id="syncCard"></div>
+        <div class="sec"><span class="k">Checklist</span><b>실행 체크</b></div>
+        <div class="card" id="checkCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</main>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bnav-btn on" data-tab="markets">
+    <svg viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M9 19V5"/><path d="M14 19v-7"/><path d="M19 19V8"/></svg>
+    <span>Markets</span>
+  </button>
+  <button class="bnav-btn" data-tab="chart">
+    <svg viewBox="0 0 24 24"><path d="M7 4v3"/><path d="M7 15v5"/><rect x="5" y="7" width="4" height="8" rx="1"/><path d="M17 4v5"/><path d="M17 17v3"/><rect x="15" y="9" width="4" height="8" rx="1"/></svg>
+    <span>Chart</span>
+  </button>
+  <button class="bnav-btn" data-tab="signals">
+    <svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>
+    <span>Signals</span>
+  </button>
+  <button class="bnav-btn" data-tab="portfolio">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>
+    <span>Portfolio</span>
+  </button>
+</nav>
+
+<script src="./assets/app.js"></script>
+</body>
+</html>

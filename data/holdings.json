@@ -1,0 +1,58 @@
+{
+  "as_of": "2026-12-28 08:24 KST",
+  "fx_ref": 1334.75,
+  "note": "Toss Securities snapshot — share counts only. Update numbers here after trades.",
+  "portfolios": {
+    "q9": {
+      "code": "BKK QQQI+SGOV",
+      "label": "QQQI+SGOV 관망",
+      "buffer_krw": 0,
+      "ref_total_krw": 549943041,
+      "ref_net_monthly_krw": 3405550,
+      "ref_net_annual_krw": 40866603,
+      "positions": [
+        { "ticker": "QQQI", "shares": 3708, "ref_price_usd": 50.51, "ref_value_krw": 249986769, "ref_weight_pct": 45.46 },
+        { "ticker": "SGOV", "shares": 2239, "ref_price_usd": 100.37, "ref_value_krw": 299956272, "ref_weight_pct": 54.54 }
+      ]
+    },
+    "v8": {
+      "code": "BKK v8",
+      "label": "v8 장기 기본형",
+      "buffer_krw": 25000000,
+      "ref_total_krw": 548873705,
+      "ref_net_monthly_krw": 3377877,
+      "ref_net_annual_krw": 40534524,
+      "positions": [
+        { "ticker": "JEPQ", "shares": 1412, "target_weight": 0.20, "ref_price_usd": 55.57, "ref_value_krw": 104730945, "ref_weight_pct": 19.09 },
+        { "ticker": "GPIQ", "shares": 1485, "target_weight": 0.20, "ref_price_usd": 52.84, "ref_value_krw": 104734362, "ref_weight_pct": 19.09 },
+        { "ticker": "SPYI", "shares": 2301, "target_weight": 0.30, "ref_price_usd": 51.12, "ref_value_krw": 157002798, "ref_weight_pct": 28.61 },
+        { "ticker": "SCHD", "shares": 2253, "target_weight": 0.20, "ref_price_usd": 34.82, "ref_value_krw": 104710417, "ref_weight_pct": 19.08 },
+        { "ticker": "VOO", "shares": 58, "target_weight": 0.10, "ref_price_usd": 680.68, "ref_value_krw": 52695183, "ref_weight_pct": 9.60 }
+      ]
+    }
+  },
+  "tax": {
+    "us_wht": 0.15,
+    "local_of_gross": 0.014,
+    "thai_annual_krw": 1388590,
+    "capital_gains_deduction_krw": 2500000,
+    "capital_gains_rate": 0.22
+  },
+  "fixed_monthly_krw": 3170900,
+  "fixed_parts_krw": { "living": 2000000, "child": 1000000, "insurance": 136168, "travel_care": 34732 },
+  "fixed_yearly_krw": 38050796,
+  "stress": {
+    "assumption": { "cc": 0.25, "spy": 0.22, "schd": 0.15 },
+    "q9": { "loss_krw": 62496690, "pct": -11.36, "after_krw": 487446351, "ammo_krw": 299956280 },
+    "v8": { "loss_krw": 114206445, "pct": -20.81, "after_krw": 434667260, "ammo_krw": 25000000 }
+  },
+  "fallback_yield_pct": {
+    "QQQI": 14.90,
+    "SGOV": 4.03,
+    "JEPQ": 10.86,
+    "GPIQ": 9.25,
+    "SPYI": 10.43,
+    "SCHD": 2.58,
+    "VOO": 0.96
+  }
+}
