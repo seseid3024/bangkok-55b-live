@@ -206,26 +206,27 @@
     const now = new Date();
     const yrs = Math.max(0, now.getFullYear() - L.guard_base_year);
     const line = L.guard_eok * 1e8 * Math.pow(1 + L.guard_infl_pct / 100, yrs);
-    const short = S.leftM < 0;          // 규칙 1: 배당이 고정비보다 적은 달
-    const low = S.total < line;         // 규칙 2: 자산이 방어선 아래
-    const save = (short ? buf : 0) + (low ? cut : 0);
+    const short = S.leftM < 0;          // 규칙 1: 배당이 고정비보다 적은 달은 모자란 만큼만 여유 버퍼를 덜 쓴다
+    const use = short ? Math.max(0, Math.floor((buf + S.leftM) / 1e4)) * 1e4 : buf;   // 쓸 수 있는 여유 버퍼(만 단위로 내림)
+    const low = S.total < line;         // 규칙 2: 자산이 기준선 아래
+    const save = (buf - use) + (low ? cut : 0);
     const after = S.leftM + save;       // 줄인 뒤 월 잔여
     const grow = S.rows.filter((r) => r.ticker === 'SCHD' || r.ticker === 'VOO').reduce((a, r) => a + r.valKrw, 0);
     const ys = ['SPYI', 'GPIQ'].map((t) => { const d = divYear(t, pr[t]); return pr[t] > 0 ? (d.last != null ? d.last : d.ttm) / pr[t] : 0; });
     const netY = (ys[0] + ys[1]) / 2 * (1 - tx.us_wht - tx.local_of_gross);
     const need = (after < 0 && netY > 0) ? -after * 12 / netY : 0;   // 규칙 3: 1년 부족분을 메우는 데 필요한 금액
-    return { L, S, buf, cut, line, short, low, save, after, grow, need,
+    return { L, S, buf, cut, line, short, low, use, save, after, grow, need,
       living: H.fixed_parts_krw.living, isCheck: now.getMonth() + 1 === L.check_month };
   }
   function lifeHtml(x) {
     const L = x.L, m0 = (v) => man(v, 0), sg = (v) => (v >= 0 ? '+' : '−') + man(Math.abs(v));
     const cuts = [];
-    if (x.short) cuts.push(`여유 버퍼 ${L.buffer_man}만`);
+    if (x.short) cuts.push(`배당 부족 ${m0(x.buf - x.use)}`);
     if (x.low) cuts.push(`추가 절약 ${L.cut_man}만`);
     const rows = [];
     rows.push({ t: `여유 버퍼 ${L.buffer_man}만`,
-      d: x.short ? `월 잔여 ${sg(x.S.leftM)} · 버퍼를 빼면 ${sg(x.S.leftM + x.buf)}` : `월 잔여 ${sg(x.S.leftM)}`,
-      tag: x.short ? '이번 달 쓰지 않음' : '써도 됨', tone: x.short ? 'warn' : 'ok' });
+      d: !x.short ? `월 잔여 ${sg(x.S.leftM)}` : x.use > 0 ? `월 잔여 ${sg(x.S.leftM)} · 모자란 만큼만 줄임` : `월 잔여 ${sg(x.S.leftM)} · ${L.buffer_man}만 넘게 모자람`,
+      tag: !x.short ? '다 써도 됨' : x.use > 0 ? `${m0(x.use)}까지 쓰기` : '이번 달 쓰지 않음', tone: !x.short ? 'ok' : x.use > 0 ? 'warn' : 'stop' });
     rows.push({ t: `자산이 ${eok(x.line)} 아래면 ${L.cut_man}만 더 줄임`,
       d: x.low ? `지금 ${eok(x.S.total)} · ${eok(x.line - x.S.total)} 모자람` : `지금 ${eok(x.S.total)} · ${eok(x.S.total - x.line)} 여유`,
       tag: x.low ? `${L.cut_man}만 더 줄이기` : '정상', tone: x.low ? 'stop' : 'ok' });
