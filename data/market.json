@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-28T14:03:54+09:00",
- "updated_ts": 1798434234,
+ "updated_at": "2026-12-28T14:28:14+09:00",
+ "updated_ts": 1798435694,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1336.38,
+  "price": 1336.28,
   "prev_close": 1336.25,
-  "chg_pct": 0.01,
+  "chg_pct": 0.0,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -35,9 +35,9 @@
    1331.51,
    1336.33,
    1336.25,
-   1336.38
+   1336.28
   ],
-  "asof": "2026-12-28T14:03:54+09:00"
+  "asof": "2026-12-28T14:28:10+09:00"
  },
  "indices": {
   "NDX": {
@@ -320,7 +320,7 @@
   },
   "GPIQ": {
    "name": "Goldman Sachs Nasdaq-100 Premiu",
-   "long_name": "Goldman Sachs Nasdaq-100 Premium Income ETF",
+   "long_name": "Goldman Sachs Nasdaq-100 Premiu",
    "currency": "USD",
    "exchange": "NasdaqGM",
    "price": 52.84,
