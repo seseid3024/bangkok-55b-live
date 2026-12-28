@@ -16,6 +16,8 @@ final class Notifier {
     static void ensureChannels(Context context) {
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null) return;
+        // 예전 행복동+(자동매매 화면) 앱이 만들어 둔 알림 종류를 지운다. 같은 앱으로 덮어쓰기 때문에 남아 있다.
+        for (String old : new String[] { "orders", "alerts", "cycle", "service" }) nm.deleteNotificationChannel(old);
         nm.createNotificationChannel(channel(Rules.CH_SIGNAL, "매수 신호", "나스닥100이 분할 매수 단계에 닿을 때", NotificationManager.IMPORTANCE_HIGH));
         nm.createNotificationChannel(channel(Rules.CH_RATE, "기준금리", "연준이 기준금리를 바꿀 때", NotificationManager.IMPORTANCE_HIGH));
         nm.createNotificationChannel(channel(Rules.CH_MARKET, "금리·환율 변동", "미 국채 10년 금리와 원/달러가 크게 움직일 때", NotificationManager.IMPORTANCE_DEFAULT));
