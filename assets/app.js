@@ -1132,7 +1132,7 @@
       a += sec('하지 말 것') + `<div class="card">${lines(L.donts)}</div>`;
       b += sec('과거 재생 결과', T.basis);
       b += `<div class="card"><div class="pl-tbl w4 head">${T.head.map((h) => `<span>${h}</span>`).join('')}</div>${T.rows.map(([n, d, k, x2, c]) => `<div class="pl-tbl w4"><span>${n}${d ? `<small>${d}</small>` : ''}</span><b>${k}</b><b class="down">${x2}</b><b>${c}</b></div>`).join('')}<div class="pl-note">${T.note}</div></div>`;
-      b += sec('물가가 3%면') + `<div class="card">${lines(L.infl3)}</div>`;
+      b += sec('물가를 고정해서 보면', '규칙 1 · 2') + `<div class="card">${lines(L.infl3)}</div>`;
       b += sec('왜 이렇게 되나') + `<div class="card">${lines(L.why)}<div class="pl-note">${L.why_note}</div></div>`;
       b += sec('남는 위험', '규칙 1 · 2 · 3 기준') + `<div class="card">${lines(L.risks)}<div class="pl-note">${L.limits}</div></div>`;
     } else if (state.planTab === 'cash') {
