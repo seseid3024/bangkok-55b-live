@@ -455,7 +455,7 @@ def main() -> int:
         "quotes": "Yahoo Finance chart API",
         "rates": " / ".join(rates.get("sources") or []) or "n/a",
         "tv_widgets": "TradingView realtime widgets (client side)",
-        "refresh": "GitHub Actions cron */30 * * * *",
+        "refresh": "hourly snapshot (external scheduler)",
     }
     out["errors"] = errors
     out["stale"] = bool(errors)
