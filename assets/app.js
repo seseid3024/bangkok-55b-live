@@ -221,13 +221,13 @@
     const L = x.L, m0 = (v) => man(v, 0), sg = (v) => (v >= 0 ? '+' : '−') + man(Math.abs(v));
     const cuts = [];
     if (x.short) cuts.push(`여유 버퍼 ${L.buffer_man}만`);
-    if (x.low) cuts.push(`방어선 ${L.cut_man}만`);
+    if (x.low) cuts.push(`추가 절약 ${L.cut_man}만`);
     const rows = [];
     rows.push({ t: `여유 버퍼 ${L.buffer_man}만`,
       d: x.short ? `월 잔여 ${sg(x.S.leftM)} · 버퍼를 빼면 ${sg(x.S.leftM + x.buf)}` : `월 잔여 ${sg(x.S.leftM)}`,
       tag: x.short ? '이번 달 쓰지 않음' : '써도 됨', tone: x.short ? 'warn' : 'ok' });
-    rows.push({ t: `자산 방어선 ${eok(x.line)}`,
-      d: x.low ? `평가액 ${eok(x.S.total)} · 방어선보다 ${eok(x.line - x.S.total)} 아래` : `평가액 ${eok(x.S.total)} · 방어선까지 ${eok(x.S.total - x.line)}`,
+    rows.push({ t: `자산이 ${eok(x.line)} 아래면 ${L.cut_man}만 더 줄임`,
+      d: x.low ? `지금 ${eok(x.S.total)} · ${eok(x.line - x.S.total)} 모자람` : `지금 ${eok(x.S.total)} · ${eok(x.S.total - x.line)} 여유`,
       tag: x.low ? `${L.cut_man}만 더 줄이기` : '정상', tone: x.low ? 'stop' : 'ok' });
     let d3, tag3, tone3 = 'idle';
     if (x.grow <= 0) { d3 = 'SCHD · VOO 보유 없음 · 1단계 매수 뒤부터'; tag3 = '해당 없음'; }
