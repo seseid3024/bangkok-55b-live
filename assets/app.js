@@ -1133,6 +1133,7 @@
       b += sec('과거 재생 결과', T.basis);
       b += `<div class="card"><div class="pl-tbl w4 head">${T.head.map((h) => `<span>${h}</span>`).join('')}</div>${T.rows.map(([n, d, k, x2, c]) => `<div class="pl-tbl w4"><span>${n}${d ? `<small>${d}</small>` : ''}</span><b>${k}</b><b class="down">${x2}</b><b>${c}</b></div>`).join('')}<div class="pl-note">${T.note}</div></div>`;
       b += sec('물가를 고정해서 보면', '규칙 1 · 2') + `<div class="card">${lines(L.infl3)}</div>`;
+      if (L.pension) b += sec('국민연금을 넣으면', L.pension.meta) + `<div class="card">${lines(L.pension.rows)}<div class="pl-note">${L.pension.note}</div></div>`;
       b += sec('왜 이렇게 되나') + `<div class="card">${lines(L.why)}<div class="pl-note">${L.why_note}</div></div>`;
       b += sec('남는 위험', '규칙 1 · 2 · 3 기준') + `<div class="card">${lines(L.risks)}<div class="pl-note">${L.limits}</div></div>`;
     } else if (state.planTab === 'cash') {
@@ -1149,6 +1150,7 @@
     } else if (state.planTab === 'cost') {
       a += sec('고정비 3단계', '월 기준');
       a += P.fixed_phases.map((f) => `<div class="card pl-phase"><div class="pl-ph-top"><span class="pl-ph-n">${f.name}</span><span class="pl-ph-p">${f.period}</span><b>${f.v}</b></div><div class="pl-ph-d">${f.d}</div></div>`).join('');
+      if (P.pension) a += sec(P.pension.title, P.pension.meta) + `<div class="card">${lines(P.pension.lines)}<div class="pl-note">${P.pension.note}</div></div>`;
       a += sec('보험') + `<div class="card"><div class="pl-ins">${P.insurance.domestic}</div><div class="divider"></div><div class="pl-ins"><b>${P.insurance.travel[0]}</b> · ${P.insurance.travel[2]}<br><span>${P.insurance.travel[1]}</span></div></div>`;
       b += sec('생활비 내역', P.living.total);
       b += `<div class="card">${P.living.items.map(([nm, won, pct]) => `<div class="pl-bar"><span class="pl-bn">${nm}</span><span class="pl-bt"><span style="width:${(pct / 20 * 100).toFixed(1)}%"></span></span><span class="pl-bv">${won}만<i>${pct}%</i></span></div>`).join('')}</div>`;
