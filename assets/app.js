@@ -123,7 +123,7 @@
     chartSym: null,
     prevVals: {},
     plan: null,
-    planTab: 'cash',
+    planTab: 'life',
     ticks: {},
     ws: { sock: null, on: false, last: 0, retry: 0, timer: null, dirty: false },
   };
@@ -194,6 +194,59 @@
     const fixedY = H.fixed_yearly_krw;
     const netM = netY / 12, localM = localY / 12, thaiM = thaiY / 12, fixedM = fixedY / 12;
     return { p, rows, total, inv, grossY, netY, netM, localM, thaiM, fixedM, leftM: netM - localM - thaiM - fixedM, recent, ttmNetM };
+  }
+  /* ------------------------------------------------------------------ */
+  /* 생활 규칙 (data/plan.json 의 life) — 지금 시세로 이번 달 상태를 판정     */
+  /* ------------------------------------------------------------------ */
+  function lifeStatus() {
+    const L = state.plan && state.plan.life;
+    if (!L || !state.market || !state.holdings) return null;
+    const S = pfStats(state.portfolio), H = state.holdings, tx = H.tax, pr = livePrices(false);
+    const buf = L.buffer_man * 1e4, cut = L.cut_man * 1e4;
+    const now = new Date();
+    const yrs = Math.max(0, now.getFullYear() - L.guard_base_year);
+    const line = L.guard_eok * 1e8 * Math.pow(1 + L.guard_infl_pct / 100, yrs);
+    const short = S.leftM < 0;          // 규칙 1: 배당이 고정비보다 적은 달
+    const low = S.total < line;         // 규칙 2: 자산이 방어선 아래
+    const save = (short ? buf : 0) + (low ? cut : 0);
+    const after = S.leftM + save;       // 줄인 뒤 월 잔여
+    const grow = S.rows.filter((r) => r.ticker === 'SCHD' || r.ticker === 'VOO').reduce((a, r) => a + r.valKrw, 0);
+    const ys = ['SPYI', 'GPIQ'].map((t) => { const d = divYear(t, pr[t]); return pr[t] > 0 ? (d.last != null ? d.last : d.ttm) / pr[t] : 0; });
+    const netY = (ys[0] + ys[1]) / 2 * (1 - tx.us_wht - tx.local_of_gross);
+    const need = (after < 0 && netY > 0) ? -after * 12 / netY : 0;   // 규칙 3: 1년 부족분을 메우는 데 필요한 금액
+    return { L, S, buf, cut, line, short, low, save, after, grow, need,
+      living: H.fixed_parts_krw.living, isCheck: now.getMonth() + 1 === L.check_month };
+  }
+  function lifeHtml(x) {
+    const L = x.L, m0 = (v) => man(v, 0), sg = (v) => (v >= 0 ? '+' : '−') + man(Math.abs(v));
+    const cuts = [];
+    if (x.short) cuts.push(`여유 버퍼 ${L.buffer_man}만`);
+    if (x.low) cuts.push(`방어선 ${L.cut_man}만`);
+    const rows = [];
+    rows.push({ t: `여유 버퍼 ${L.buffer_man}만`,
+      d: x.short ? `월 잔여 ${sg(x.S.leftM)} · 버퍼를 빼면 ${sg(x.S.leftM + x.buf)}` : `월 잔여 ${sg(x.S.leftM)}`,
+      tag: x.short ? '이번 달 쓰지 않음' : '써도 됨', tone: x.short ? 'warn' : 'ok' });
+    rows.push({ t: `자산 방어선 ${eok(x.line)}`,
+      d: x.low ? `평가액 ${eok(x.S.total)} · 방어선보다 ${eok(x.line - x.S.total)} 아래` : `평가액 ${eok(x.S.total)} · 방어선까지 ${eok(x.S.total - x.line)}`,
+      tag: x.low ? `${L.cut_man}만 더 줄이기` : '정상', tone: x.low ? 'stop' : 'ok' });
+    let d3, tag3, tone3 = 'idle';
+    if (x.grow <= 0) { d3 = 'SCHD · VOO 보유 없음 · 1단계 매수 뒤부터'; tag3 = '해당 없음'; }
+    else if (x.after >= 0) { d3 = `줄인 뒤 월 잔여 ${sg(x.after)}`; tag3 = '옮기지 않음'; tone3 = 'ok'; }
+    else if (x.need < L.min_move_man * 1e4) { d3 = `1년 부족 ${m0(-x.after * 12)} · 옮길 금액 ${L.min_move_man}만 미만`; tag3 = '옮기지 않음'; tone3 = 'ok'; }
+    else { d3 = `1년 부족 ${m0(-x.after * 12)} · SCHD · VOO 평가차익 안에서 ${m0(x.need)}까지 SPYI · GPIQ로`; tag3 = x.isCheck ? '이번 달 옮기기' : `${L.check_month}월에 옮기기`; tone3 = 'warn'; }
+    rows.push({ t: `${L.check_month}월 점검 · 오른 만큼 옮기기`, d: d3, tag: tag3, tone: tone3 });
+    rows.push({ t: '현금이 바닥나면 파는 순서', d: '버퍼 현금 → SCHD · VOO → SPYI · GPIQ · JEPQ → QQQI', tag: '', tone: '' });
+    return `<div class="life-top"><div><div class="l">이번 달 생활비 한도</div><div class="v">${m0(x.living - x.save)}</div></div>
+        <div class="s">${cuts.length ? `생활비 ${m0(x.living)} − ${cuts.join(' − ')}` : `생활비 ${m0(x.living)} 그대로`}<br>${PF_NAME[state.portfolio]} · 지금 시세 기준</div></div>`
+      + rows.map((r) => `<div class="life-row"><div><div class="t">${r.t}</div><div class="d">${r.d}</div></div>${r.tag ? `<span class="life-tag ${r.tone}">${r.tag}</span>` : ''}</div>`).join('');
+  }
+  function renderLife() {
+    const el = $('#lifeCard');
+    if (!el) return;
+    const x = lifeStatus();
+    const sec = el.previousElementSibling;
+    el.hidden = !x; if (sec) sec.hidden = !x;
+    if (x) el.innerHTML = lifeHtml(x);
   }
   function triggerInfo() {
     const M = state.market;
@@ -438,6 +491,8 @@
       <div class="kpi"><div class="l">세후 월배당 (추정)</div><div class="v">${man(S.netM)}</div><div class="s">${S.recent ? `최근 분배금 기준 · 1년 평균 ${man(S.ttmNetM)}` : `최근 1년 평균 기준 · 연 ${eok(S.netY)}`}</div></div>
       <div class="kpi"><div class="l">월 고정비</div><div class="v">${man(S.fixedM)}</div><div class="s">생활 200 · 양육 100 · 보험 13.6 · 안심 3.5</div></div>
       <div class="kpi"><div class="l">월 잔여</div><div class="v ${leftCls}">${(S.leftM >= 0 ? '+' : '−') + man(Math.abs(S.leftM))}</div><div class="s">지방세 · 태국세 뺀 뒤</div></div>`;
+
+    renderLife();
 
     // rates
     const R = M.rates;
@@ -1058,7 +1113,6 @@
 
   function renderPlan() {
     const P = state.plan;
-    $$('#planSeg button').forEach((b) => b.classList.toggle('on', b.dataset.plan === state.planTab));
     const box = $('#planBody');
     if (!P) { box.innerHTML = '<div class="err-box">은퇴 자료를 불러오지 못했습니다. 새로고침해 주세요.</div>'; return; }
     const sec = (t, meta) => `<div class="sec"><b>${t}</b>${meta ? `<span class="meta">${meta}</span>` : ''}</div>`;
@@ -1067,7 +1121,20 @@
     const tiles = (arr) => `<div class="kpi-grid">${arr.map((k) => `<div class="kpi"><div class="l">${k.l}</div><div class="v ${k.tone || ''}">${k.v}</div><div class="s multi">${k.s}</div></div>`).join('')}</div>`;
     let a = '', b = '';
 
-    if (state.planTab === 'cash') {
+    if (state.planTab === 'life' && !P.life) state.planTab = 'cash';
+    $$('#planSeg button').forEach((b) => b.classList.toggle('on', b.dataset.plan === state.planTab));
+    if (state.planTab === 'life') {
+      const L = P.life, x = lifeStatus(), T = L.table;
+      if (x) a += sec('이번 달', '지금 시세로 판정') + `<div class="card">${lifeHtml(x)}</div>`;
+      a += sec('규칙 4가지', L.date);
+      a += `<div class="card">${L.rules.map((r, i) => `<div class="chk"><span class="n">${i + 1}</span><div><div class="ct">${r.t}</div><div class="cs">${r.d}</div><div class="life-e">${r.e}</div></div></div>`).join('')}</div>`;
+      a += sec('하지 말 것') + `<div class="card">${lines(L.donts)}</div>`;
+      b += sec('과거 재생 결과', T.basis);
+      b += `<div class="card"><div class="pl-tbl w4 head">${T.head.map((h) => `<span>${h}</span>`).join('')}</div>${T.rows.map(([n, d, k, x2, c]) => `<div class="pl-tbl w4"><span>${n}${d ? `<small>${d}</small>` : ''}</span><b>${k}</b><b class="down">${x2}</b><b>${c}</b></div>`).join('')}<div class="pl-note">${T.note}</div></div>`;
+      b += sec('물가가 3%면') + `<div class="card">${lines(L.infl3)}</div>`;
+      b += sec('왜 이렇게 되나') + `<div class="card">${lines(L.why)}<div class="pl-note">${L.why_note}</div></div>`;
+      b += sec('남는 위험', '규칙 1 · 2 · 3 기준') + `<div class="card">${lines(L.risks)}<div class="pl-note">${L.limits}</div></div>`;
+    } else if (state.planTab === 'cash') {
       const md = P.monthly_dividend;
       a += sec('한눈에', `${P.as_of} 계획`) + tiles(P.summary);
       a += sec('월별 세후 배당', md.basis);
@@ -1260,6 +1327,10 @@
       } else if (act === 'manual') {
         state.manualOpen = !state.manualOpen;
         renderCalcManual();
+      } else if (act === 'open-life') {
+        state.planTab = 'life';
+        switchTab('plan');
+        renderPlan();
       } else if (act === 'plan') {
         state.planTab = el.dataset.plan;
         renderPlan();

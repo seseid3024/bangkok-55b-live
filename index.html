@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="행복동+">
-<link rel="stylesheet" href="./assets/style.css?v=5">
+<link rel="stylesheet" href="./assets/style.css?v=6">
 </head>
 <body>
 
@@ -54,6 +54,8 @@
       <span class="trig-badge" id="trigBadge"></span>
     </div>
     <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="sec"><b>이번 달 생활 규칙</b><span class="meta">누르면 설명</span></div>
+    <div class="card life" id="lifeCard" data-action="open-life"></div>
     <div class="m-grid">
       <div class="m-col">
         <div class="sec"><b>금리</b><span class="meta" id="ratesMeta"></span></div>
@@ -127,7 +129,8 @@
   <!-- 은퇴 -->
   <section class="panel" id="panel-plan">
     <div class="seg plan-seg" id="planSeg">
-      <button data-action="plan" data-plan="cash" class="on">현금흐름</button>
+      <button data-action="plan" data-plan="life" class="on">규칙</button>
+      <button data-action="plan" data-plan="cash">현금흐름</button>
       <button data-action="plan" data-plan="cost">생활비</button>
       <button data-action="plan" data-plan="test">검증</button>
       <button data-action="plan" data-plan="tax">세금·건보</button>
@@ -175,6 +178,6 @@
   </div>
 </div>
 
-<script src="./assets/app.js?v=5"></script>
+<script src="./assets/app.js?v=6"></script>
 </body>
 </html>

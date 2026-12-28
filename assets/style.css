@@ -534,7 +534,28 @@ a { color: inherit; text-decoration: none; }
 .rule-line b.down { color: var(--down); }
 
 /* 은퇴 탭 */
-.plan-seg { grid-template-columns: repeat(4, 1fr); max-width: 520px; margin-bottom: 4px; }
+.plan-seg { grid-template-columns: repeat(5, 1fr); max-width: 600px; margin-bottom: 4px; }
+.plan-seg button { padding: 8px 2px; font-size: 11.5px; }
+
+/* 생활 규칙 */
+.card.life { cursor: pointer; }
+.life-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line-soft); }
+.life-top .l { font-size: 11px; font-weight: 700; color: var(--mut); }
+.life-top .v { font-size: 24px; font-weight: 800; color: var(--tx-hi); letter-spacing: -.02em; line-height: 1.15; margin-top: 2px; }
+.life-top .s { font-size: 11px; font-weight: 600; color: var(--mut); text-align: right; line-height: 1.45; }
+.life-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line-soft); }
+.life-top + .life-row { border-top: 0; }
+.life-row:last-child { padding-bottom: 0; }
+.life-row .t { font-size: 12.5px; font-weight: 800; color: var(--tx-hi); }
+.life-row .d { font-size: 11px; font-weight: 600; color: var(--mut); margin-top: 2px; line-height: 1.4; }
+.life-tag { font-size: 11px; font-weight: 800; border-radius: 6px; padding: 4px 8px; white-space: nowrap; }
+.life-tag.ok { background: var(--up-bg); color: var(--up); }
+.life-tag.warn { background: var(--amber-bg); color: var(--amber); }
+.life-tag.stop { background: var(--down-bg); color: var(--down); }
+.life-tag.idle { background: var(--surface-3); color: var(--mut); }
+.life-e { margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--up); line-height: 1.4; }
+.pl-tbl.w4 { grid-template-columns: minmax(0, 1fr) 44px 44px 70px; }
+.pl-tbl b.up { color: var(--up); }
 .pl-chart { width: 100%; height: auto; display: block; }
 .pl-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: var(--mut); }
 .pl-legend i, .pl-duo i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
@@ -593,3 +614,5 @@ a { color: inherit; text-decoration: none; }
 }
 .foot-link { display: inline-block; margin: 8px 6px 0; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: #7CA5FF; font-size: 11.5px; font-weight: 700; text-decoration: none; }
 .ios-url { display: inline-block; margin-top: 4px; color: var(--tx-hi); font-weight: 700; word-break: break-all; user-select: all; }
+
+.sec[hidden], .card[hidden] { display: none; }
