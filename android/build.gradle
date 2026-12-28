@@ -1,0 +1,5 @@
+plugins { id 'com.android.application' version '8.7.3' apply false }
+// 한글 경로에서는 Gradle 시험 실행기가 클래스 경로를 못 읽는다. 중간 산출물만 영문 폴더에 둔다.
+if (providers.gradleProperty('mobileBuildRoot').isPresent()) {
+    allprojects { buildDir = new File(rootProject.property('mobileBuildRoot'), project.name) }
+}

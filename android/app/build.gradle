@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+// 시험할 때만 -PhomeUrl=http://10.0.2.2:8765/ 처럼 다른 주소를 넣는다. 배포본은 아래 기본 주소.
+def homeUrl = (project.findProperty('homeUrl') ?: 'https://seseid3024.github.io/bangkok-55b-live/').toString()
+android {
+    namespace 'com.btc.happydong.bkk'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.btc.happydong.bkk'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'HOME_URL', '"' + homeUrl + '"'
+        manifestPlaceholders = [cleartext: homeUrl.startsWith('http://') ? 'true' : 'false']
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

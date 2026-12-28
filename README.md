@@ -1,22 +1,45 @@
-# bangkok-55b-live
+# 행복동+ BKK
 
-GitHub Pages live dashboard for the Bangkok 5.5억 portfolio (QQQI+SGOV 관망 vs v8 장기 기본형).
+방콕 5.5억 은퇴 포트폴리오의 시세 · 매매 신호 · 은퇴 계획을 한 화면에서 보는 웹과 안드로이드 앱.
 
-- `index.html` — 4 tabs: **Markets · Chart · Signals · Portfolio**
-- `assets/` — the dark trading-terminal UI (vanilla JS, no build step)
-- `data/market.json` — quotes, 52-week drawdown, TTM yields, FRED/Treasury rates (refreshed by GitHub Actions every 30 min)
-- `data/holdings.json` — share counts snapshot (numbers only; edit after trades)
-- `scripts/update_data.py` — pulls Yahoo Finance chart API + FRED / U.S. Treasury / NY Fed (no API keys)
-- `.github/workflows/update-market.yml` — cron `*/30 * * * *` + `workflow_dispatch`
+- 웹: https://seseid3024.github.io/bangkok-55b-live/
+- 앱: [`dist/happydong-plus.apk`](dist/happydong-plus.apk) (행복동+)
 
-## Data flow
+## 화면
 
-| Layer | Source | Refresh |
+| 탭 | 내용 |
+|---|---|
+| 시세 | 평가액 · 세후 월배당 · 금리 · 나스닥100 낙폭 · 종목 시세 |
+| 차트 | TradingView 차트와 종목 요약 |
+| 매매 | 분할 매수 3단계 · 금리 전환 · 주문 주수 계산 |
+| 자산 | 관망안과 기본형 비교 · 보유 비중 · 챙길 일 |
+| 은퇴 | 현금흐름 · 생활비 · 검증(실측·백테스트) · 세금·건보 |
+
+## 데이터
+
+| 무엇 | 어디서 | 주기 |
 |---|---|---|
-| Chart + ticker tape | TradingView official embed (realtime WebSocket) | live |
-| Quotes · yields · 52W drawdown | Yahoo Finance → `data/market.json` | 30 min (Actions) |
-| Policy rates / Treasury yields | FRED → U.S. Treasury / NY Fed fallback | 30 min (Actions) |
-| Browser | polls `data/market.json` + manual refresh button | 60 s |
+| 시세 · 52주 고점 · 배당률 · 금리 | `data/market.json` (`scripts/update_data.py` 가 Yahoo Finance · NY Fed · 미 재무부에서 받아 저장) | 1시간 |
+| 장중 체결가 · 환율 | Yahoo Finance 웹소켓 (브라우저·앱이 직접 연결, 키 없음) | 실시간 |
+| 보유 주수 · 세율 · 고정비 | `data/holdings.json` (매매 뒤 직접 수정) | 수동 |
+| 은퇴 계획 | `data/plan.json` (2026-12-28 계획서 기준) | 수동 |
 
-Run locally: `python3 -m http.server 8765` then open `http://127.0.0.1:8765/`.
-Refresh data: `python3 scripts/update_data.py`.
+## 앱 알림
+
+앱은 15분마다 시세를 확인하고, 직전 상태에서 달라졌을 때만 알린다.
+
+| 알림 | 조건 |
+|---|---|
+| 분할 매수 단계 | 나스닥100이 52주 고점 대비 −10% · −20% · −30% 에 닿을 때 |
+| 기준금리 | 연준 목표금리가 바뀔 때 (3.50% 이하 · 5.00% 이상 포함) |
+| 미 국채 10년 | 직전 알림보다 0.15%p 넘게 움직일 때 (끌 수 있음) |
+| 원/달러 | 하루 1.5% 넘게 움직일 때 (끌 수 있음) |
+| 시세 갱신 지연 | 두 번 연속 새 시세가 없을 때 (끌 수 있음) |
+
+## 직접 돌리기
+
+```
+python -m http.server 8765          # 웹 미리보기
+python scripts/update_data.py       # 시세 파일 갱신
+android/build.ps1                   # 앱 빌드 (JDK 17 · Android SDK 35 · Gradle 8.11.1)
+```

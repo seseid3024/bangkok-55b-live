@@ -5,25 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0E11">
-<title>Bangkok 55B · Live</title>
-<link rel="stylesheet" href="./assets/style.css">
+<title>행복동+</title>
+<link rel="icon" href="./assets/icon.png">
+<link rel="stylesheet" href="./assets/style.css?v=3">
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <span class="brand-mark">55</span>
-      <span class="brand-name">BANGKOK <span>5.5억</span></span>
+      <img class="brand-icon" src="./assets/icon.png" alt="">
+      <span class="brand-name">행복동+ <span>BKK</span></span>
     </div>
     <nav class="top-nav" id="topNav">
-      <button data-tab="markets" class="on">Markets</button>
-      <button data-tab="chart">Chart</button>
-      <button data-tab="signals">Signals</button>
-      <button data-tab="portfolio">Portfolio</button>
+      <button data-tab="markets" class="on">시세</button>
+      <button data-tab="chart">차트</button>
+      <button data-tab="signals">매매</button>
+      <button data-tab="portfolio">자산</button>
+      <button data-tab="plan">은퇴</button>
     </nav>
     <div class="top-status" id="topStatus"></div>
-    <button class="refresh-btn" id="refreshBtn" type="button" aria-label="Refresh data" title="데이터 새로고침">
+    <button class="refresh-btn" id="alertBtn" type="button" aria-label="알림 설정" title="알림 설정" hidden>
+      <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+    </button>
+    <button class="refresh-btn" id="refreshBtn" type="button" aria-label="새로고침" title="새로고침">
       <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
     </button>
   </div>
@@ -33,33 +38,33 @@
 
 <main class="wrap">
 
-  <!-- ============ MARKETS ============ -->
+  <!-- 시세 -->
   <section class="panel on" id="panel-markets">
     <div class="pf-row">
       <div class="seg" id="pfSeg">
-        <button data-action="pf" data-pf="q9" class="on">QQQI+SGOV</button>
-        <button data-action="pf" data-pf="v8">v8 기본형</button>
+        <button data-action="pf" data-pf="q9" class="on">관망안</button>
+        <button data-action="pf" data-pf="v8">기본형 5종</button>
       </div>
       <span class="trig-badge" id="trigBadge"></span>
     </div>
     <div class="kpi-grid" id="kpiGrid"></div>
     <div class="m-grid">
       <div class="m-col">
-        <div class="sec"><span class="k">Rates</span><b>시장 금리</b><span class="meta" id="ratesMeta"></span></div>
+        <div class="sec"><b>금리</b><span class="meta" id="ratesMeta"></span></div>
         <div class="card"><div class="rates-grid" id="ratesGrid"></div></div>
-        <div class="sec"><span class="k">Drawdown</span><b>NASDAQ-100 낙폭</b><span class="meta" id="ddMeta"></span></div>
+        <div class="sec"><b>나스닥100 낙폭</b><span class="meta" id="ddMeta"></span></div>
         <div class="card" id="ddCard"></div>
-        <div class="sec"><span class="k">52W Drawdown</span><b>고점 대비 낙폭</b><span class="meta">ATH 기준</span></div>
+        <div class="sec"><b>종목별 낙폭</b><span class="meta">52주 고점 대비</span></div>
         <div class="card" id="ddRank"></div>
       </div>
       <div class="m-col">
-        <div class="sec"><span class="k">Watchlist</span><b>실시간 시세</b><span class="meta">탭 → Chart</span></div>
+        <div class="sec"><b>시세</b><span class="meta">누르면 차트</span></div>
         <div class="card" id="watchlist"></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ CHART ============ -->
+  <!-- 차트 -->
   <section class="panel" id="panel-chart">
     <div class="sym-bar" id="symBar"></div>
     <div id="quoteHead"></div>
@@ -67,50 +72,61 @@
     <div class="spec-grid" id="chartSpecs"></div>
   </section>
 
-  <!-- ============ SIGNALS ============ -->
+  <!-- 매매 -->
   <section class="panel" id="panel-signals">
     <div class="sig-grid">
       <div class="sig-col">
-        <div class="sec"><span class="k">Order Ticket</span><b>실시간 주문 실행 계산기</b><span class="meta" id="calcMeta"></span></div>
+        <div class="sec"><b>주문 계산</b><span class="meta" id="calcMeta"></span></div>
         <div class="calc-card" id="calcCard">
           <div id="calcTop"></div>
           <div id="calcBody"></div>
           <div id="calcInputs"></div>
           <div id="calcManual"></div>
         </div>
-        <div class="sec"><span class="k">Playbook</span><b>매수 비법</b></div>
+        <div class="sec"><b>주문 순서</b></div>
         <div class="card" id="playbook"></div>
       </div>
       <div class="sig-col">
-        <div class="sec"><span class="k">Principle</span><b>운용 원칙</b></div>
+        <div class="sec"><b>원칙</b></div>
         <div class="card"><div class="principle" id="principles"></div></div>
-        <div class="sec"><span class="k">Ladder</span><b>하락 3단계 분할 매수</b><span class="meta" id="ladderMeta"></span></div>
+        <div class="sec"><b>하락 3단계 분할 매수</b><span class="meta" id="ladderMeta"></span></div>
         <div class="trig-rule" id="trigRule"></div>
         <div id="stages"></div>
-        <div class="sec"><span class="k">Rate Switch</span><b>금리 3.5%↓ 전환 규칙</b></div>
+        <div class="sec"><b>금리 3.5% 전환</b></div>
         <div class="card" id="rateRule"></div>
-        <div class="sec"><span class="k">Target</span><b>전환 완료 후 최종 비중</b></div>
+        <div class="sec"><b>전환 후 비중</b></div>
         <div class="card" id="finalWeights"></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ PORTFOLIO ============ -->
+  <!-- 자산 -->
   <section class="panel" id="panel-portfolio">
     <div class="p-grid">
       <div class="p-col">
-        <div class="sec"><span class="k">Compare</span><b>현금흐름 비교</b><span class="meta">세후 · 월 기준</span></div>
+        <div class="sec"><b>현금흐름 비교</b><span class="meta">세후 · 월</span></div>
         <div class="card cmp" id="cmpCard"></div>
-        <div class="sec"><span class="k">Holdings</span><b>보유 비중</b><span class="meta" id="holdMeta"></span></div>
+        <div class="sec"><b>보유 비중</b><span class="meta" id="holdMeta"></span></div>
         <div class="card" id="holdCard"></div>
       </div>
       <div class="p-col">
-        <div class="sec"><span class="k">Snapshot</span><b>더리치 실측 주수 동기화</b></div>
+        <div class="sec"><b>보유 주수</b></div>
         <div class="card" id="syncCard"></div>
-        <div class="sec"><span class="k">Checklist</span><b>실행 체크</b></div>
+        <div class="sec"><b>챙길 일</b></div>
         <div class="card" id="checkCard"></div>
       </div>
     </div>
+  </section>
+
+  <!-- 은퇴 -->
+  <section class="panel" id="panel-plan">
+    <div class="seg plan-seg" id="planSeg">
+      <button data-action="plan" data-plan="cash" class="on">현금흐름</button>
+      <button data-action="plan" data-plan="cost">생활비</button>
+      <button data-action="plan" data-plan="test">검증</button>
+      <button data-action="plan" data-plan="tax">세금·건보</button>
+    </div>
+    <div id="planBody"></div>
   </section>
 
   <div class="foot" id="foot"></div>
@@ -119,22 +135,33 @@
 <nav class="bottom-nav" id="bottomNav">
   <button class="bnav-btn on" data-tab="markets">
     <svg viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M9 19V5"/><path d="M14 19v-7"/><path d="M19 19V8"/></svg>
-    <span>Markets</span>
+    <span>시세</span>
   </button>
   <button class="bnav-btn" data-tab="chart">
     <svg viewBox="0 0 24 24"><path d="M7 4v3"/><path d="M7 15v5"/><rect x="5" y="7" width="4" height="8" rx="1"/><path d="M17 4v5"/><path d="M17 17v3"/><rect x="15" y="9" width="4" height="8" rx="1"/></svg>
-    <span>Chart</span>
+    <span>차트</span>
   </button>
   <button class="bnav-btn" data-tab="signals">
     <svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>
-    <span>Signals</span>
+    <span>매매</span>
   </button>
   <button class="bnav-btn" data-tab="portfolio">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>
-    <span>Portfolio</span>
+    <span>자산</span>
+  </button>
+  <button class="bnav-btn" data-tab="plan">
+    <svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/></svg>
+    <span>은퇴</span>
   </button>
 </nav>
 
-<script src="./assets/app.js"></script>
+<div class="sheet-back" id="alertSheet" hidden>
+  <div class="sheet" role="dialog" aria-label="알림 설정">
+    <div class="sheet-head"><b>알림</b><button type="button" class="sheet-x" data-action="alert-close" aria-label="닫기">✕</button></div>
+    <div id="alertBody"></div>
+  </div>
+</div>
+
+<script src="./assets/app.js?v=3"></script>
 </body>
 </html>
