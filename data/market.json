@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-28T21:28:31+09:00",
- "updated_ts": 1798460911,
+ "updated_at": "2026-12-28T22:28:34+09:00",
+ "updated_ts": 1798464514,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1339.84,
+  "price": 1339.47,
   "prev_close": 1336.25,
-  "chg_pct": 0.27,
+  "chg_pct": 0.24,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -35,9 +35,9 @@
    1331.51,
    1336.33,
    1336.25,
-   1339.84
+   1339.47
   ],
-  "asof": "2026-12-28T21:28:29+09:00"
+  "asof": "2026-12-28T22:28:22+09:00"
  },
  "indices": {
   "NDX": {
