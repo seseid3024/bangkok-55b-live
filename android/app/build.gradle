@@ -6,12 +6,12 @@ android {
     compileSdk 35
     defaultConfig {
         // 앱 식별자는 바꾸지 않는다: 휴대폰에 이미 깔린 앱(예전 이름 행복동+) 위에 그대로 덮어써져야 한다.
-        // 이름·아이콘만 리캅으로 바뀐다(1.2.0). versionCode 는 깔린 것보다 커야 한다.
+        // 보이는 이름·아이콘만 바뀐다(1.2.0 리캅 → 1.3.0 온새미로). versionCode 는 깔린 것보다 커야 한다.
         applicationId 'com.btc.happydong.plus'
         minSdk 26
         targetSdk 35
-        versionCode 11
-        versionName '1.2.0'
+        versionCode 12
+        versionName '1.3.0'
         buildConfigField 'String', 'HOME_URL', '"' + homeUrl + '"'
         manifestPlaceholders = [cleartext: homeUrl.startsWith('http://') ? 'true' : 'false']
     }

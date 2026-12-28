@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""리캅 아이콘 파일을 한 번에 만든다(앱 · 웹 · 아이폰 · 알림용).
+"""앱 아이콘 파일을 한 번에 만든다(앱 · 웹 · 아이폰 · 알림용).
 사용: python -X utf8 scripts/icons/make_icons.py <저장소 폴더> <견본을 둘 폴더>
 그림 모양과 색은 icon.py 에 있다."""
 import sys, pathlib
@@ -67,7 +67,7 @@ print("알림 아이콘 아래 끝 y =", round(bottom, 2))
 
 # --- 견본
 prev.mkdir(parents=True, exist_ok=True)
-web.save(prev / "리캅_아이콘_1024.png")
+web.save(prev / "아이콘_1024.png")
 sheet = Image.new("RGB", (1500, 700), (24, 27, 33))
 sheet.paste(web.resize((600, 600), Image.LANCZOS), (40, 50), shape_mask(600, "round_rect"))
 c0 = int(M * (1 - 72 / 108) / 2); vis = full.crop((c0, c0, M - c0, M - c0))
@@ -77,7 +77,7 @@ for sz in (300, 150, 96, 56):
 x = 700
 for sz in (300, 150, 96, 56):
     sheet.paste(vis.resize((sz, sz), Image.LANCZOS), (x, 390), shape_mask(sz, "round_rect")); x += sz + 34
-sheet.save(prev / "리캅_아이콘_견본.png")
+sheet.save(prev / "아이콘_견본.png")
 # 알림 아이콘 견본(벡터를 직접 그려 확인): 불꽃·심·단을 24 좌표로 그린다
 pv = Image.new("L", (24 * 40, 24 * 40), 0); dr = ImageDraw.Draw(pv)
 cx, top, fw, fh = 12.0, 1.9, 8.6, 12.6

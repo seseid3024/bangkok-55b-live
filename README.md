@@ -1,9 +1,9 @@
-# 리캅
+# 온새미로
 
 방콕 5.5억 은퇴 포트폴리오의 시세 · 매매 신호 · 은퇴 계획을 한 화면에서 보는 웹과 안드로이드 앱.
 
 - 웹: https://seseid3024.github.io/bangkok-55b-live/
-- 안드로이드 앱: [`dist/리캅.apk`](dist/%EB%A6%AC%EC%BA%85.apk)
+- 안드로이드 앱: [`dist/온새미로.apk`](dist/%EC%98%A8%EC%83%88%EB%AF%B8%EB%A1%9C.apk)
 - 아이폰: 사파리에서 웹 주소를 열고 공유 → 홈 화면에 추가
 
 ## 화면

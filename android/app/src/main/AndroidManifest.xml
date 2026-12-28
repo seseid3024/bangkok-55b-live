@@ -9,7 +9,7 @@
 
     <application android:allowBackup="false" android:usesCleartextTraffic="${cleartext}"
         android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@style/AppTheme" android:label="리캅">
+        android:theme="@style/AppTheme" android:label="온새미로">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
             <intent-filter>
