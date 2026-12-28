@@ -1,4 +1,4 @@
-/* 행복동+ BKK — 화면 (빌드 없음) */
+/* 리캅 — 화면 (빌드 없음) */
 (function () {
   'use strict';
 
@@ -1181,7 +1181,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 알림 설정 (행복동+ 앱 안에서만 보임)                                  */
+  /* 알림 설정 (리캅 앱 안에서만 보임)                                    */
   /* ------------------------------------------------------------------ */
   const APP = window.HappyDong || null;
   function alertState() {
@@ -1228,7 +1228,7 @@
       IS_IOS ? '지금 화면을 <b>사파리</b>로 엽니다 (다른 앱 안에서 열렸다면 사파리로 열기)' : `아이폰 <b>사파리</b>에서 이 주소를 엽니다<br><span class="ios-url">${here}</span>`,
       '화면 아래 <b>공유</b> 버튼(네모에서 화살표가 올라가는 모양)을 누릅니다',
       '목록에서 <b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 누릅니다',
-      '홈 화면에 생긴 <b>행복동+</b> 아이콘으로 엽니다',
+      '홈 화면에 생긴 <b>리캅</b> 아이콘으로 엽니다',
     ];
     $('#iosBody').innerHTML = steps.map((t, i) => `<div class="chk"><span class="n">${i + 1}</span><div class="pl-step">${t}</div></div>`).join('') +
       '<div class="pl-note">설치하면 앱처럼 전체 화면으로 열리고 시세도 실시간으로 바뀝니다.<br>닫아 둔 동안 오는 알림은 안드로이드 앱에서만 됩니다. 아이폰은 열었을 때 맨 위에 매수 구간이 표시됩니다.</div>';
@@ -1254,7 +1254,7 @@
     renderSignals();
     renderPortfolio();
     renderPlan();
-    $('#foot').innerHTML = '시세 Yahoo Finance · 금리 NY Fed · 미 재무부 · 차트 TradingView' + ((APP || IS_STANDALONE) ? '' : '<br><a class="foot-link" href="./dist/happydong-plus.apk">안드로이드 앱 받기</a><button type="button" class="foot-link" data-action="ios-open">아이폰 앱 받기</button>');
+    $('#foot').innerHTML = '시세 Yahoo Finance · 금리 NY Fed · 미 재무부 · 차트 TradingView' + ((APP || IS_STANDALONE) ? '' : '<br><a class="foot-link" href="./dist/%EB%A6%AC%EC%BA%85.apk" download="리캅.apk">안드로이드 앱 받기</a><button type="button" class="foot-link" data-action="ios-open">아이폰 앱 받기</button>');
   }
 
   function switchTab(tab) {

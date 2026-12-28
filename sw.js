@@ -1,7 +1,7 @@
-/* 행복동+ — 홈 화면 앱용 저장본 관리.
+/* 리캅 — 홈 화면 앱용 저장본 관리.
    화면 파일은 저장본을 먼저 쓰고(주소의 ?v= 가 바뀌면 새로 받음), 시세·계획 자료와 첫 화면은 통신을 먼저 쓴다. */
-const CACHE = 'hd-bkk-v11';
-const SHELL = ['./', './index.html', './assets/style.css?v=11', './assets/app.js?v=11', './assets/icon.png', './assets/icon-192.png', './manifest.webmanifest'];
+const CACHE = 'hd-bkk-v12';
+const SHELL = ['./', './index.html', './assets/style.css?v=12', './assets/app.js?v=12', './assets/icon.png?v=12', './assets/icon-192.png?v=12', './manifest.webmanifest?v=12'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

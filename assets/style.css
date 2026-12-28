@@ -1,4 +1,4 @@
-/* 행복동+ BKK — 어두운 시세 화면 */
+/* 리캅 — 어두운 시세 화면 */
 :root {
   --bg: #0B0E11;
   --bg-2: #0E1218;
@@ -524,7 +524,7 @@ a { color: inherit; text-decoration: none; }
   .br-sub { font-size: 10px; }
 }
 
-/* ---------- 행복동+ 추가 ---------- */
+/* ---------- 앱 화면 추가 ---------- */
 .brand-icon { width: 24px; height: 24px; border-radius: 7px; display: block; }
 .top-status { gap: 8px; }
 .refresh-btn[hidden] { display: none; }

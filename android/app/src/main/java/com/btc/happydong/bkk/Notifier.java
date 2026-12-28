@@ -9,14 +9,14 @@ import android.content.Intent;
 
 /** 알림 채널과 알림 띄우기. 채널 id 는 사용자의 소리·끔 설정이 매달리므로 바꾸지 않는다. */
 final class Notifier {
-    private static final int ACCENT = 0xFF00C087;
+    private static final int ACCENT = 0xFFE9781F;   // 알림 아이콘 바탕색: 앱 아이콘의 불꽃 색
 
     private Notifier() { }
 
     static void ensureChannels(Context context) {
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        // 예전 행복동+(자동매매 화면) 앱이 만들어 둔 알림 종류를 지운다. 같은 앱으로 덮어쓰기 때문에 남아 있다.
+        // 이 앱의 예전 판(행복동+ 자동매매 화면)이 만들어 둔 알림 종류를 지운다. 같은 앱으로 덮어쓰기 때문에 남아 있다.
         for (String old : new String[] { "orders", "alerts", "cycle", "service" }) nm.deleteNotificationChannel(old);
         nm.createNotificationChannel(channel(Rules.CH_SIGNAL, "매수 신호", "나스닥100이 분할 매수 단계에 닿을 때", NotificationManager.IMPORTANCE_HIGH));
         nm.createNotificationChannel(channel(Rules.CH_RATE, "기준금리", "연준이 기준금리를 바꿀 때", NotificationManager.IMPORTANCE_HIGH));

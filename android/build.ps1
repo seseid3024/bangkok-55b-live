@@ -23,7 +23,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Android 빌드 또는 단위 검사가 실패�
 $apk = Join-Path $buildRoot 'app/outputs/apk/debug/app-debug.apk'
 $dist = Join-Path $projectRoot 'dist'
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
-Copy-Item -LiteralPath $apk -Destination (Join-Path $dist '행복동+.apk') -Force
-Copy-Item -LiteralPath $apk -Destination (Join-Path $dist 'happydong-plus.apk') -Force
-Get-FileHash -LiteralPath (Join-Path $dist '행복동+.apk') -Algorithm SHA256 | Select-Object Hash
-Write-Output "APK: $dist\행복동+.apk"
+Copy-Item -LiteralPath $apk -Destination (Join-Path $dist '리캅.apk') -Force
+Get-FileHash -LiteralPath (Join-Path $dist '리캅.apk') -Algorithm SHA256 | Select-Object Hash
+Write-Output "APK: $dist\리캅.apk"

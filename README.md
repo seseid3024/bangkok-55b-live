@@ -1,9 +1,10 @@
-# 행복동+ BKK
+# 리캅
 
 방콕 5.5억 은퇴 포트폴리오의 시세 · 매매 신호 · 은퇴 계획을 한 화면에서 보는 웹과 안드로이드 앱.
 
 - 웹: https://seseid3024.github.io/bangkok-55b-live/
-- 앱: [`dist/happydong-plus.apk`](dist/happydong-plus.apk) (행복동+)
+- 안드로이드 앱: [`dist/리캅.apk`](dist/%EB%A6%AC%EC%BA%85.apk)
+- 아이폰: 사파리에서 웹 주소를 열고 공유 → 홈 화면에 추가
 
 ## 화면
 

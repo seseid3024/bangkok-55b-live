@@ -7,6 +7,5 @@ docs/원본/
 android/local.properties
 android/.gradle/
 android/**/build/
-dist/행복동+.apk
 AGENTS.md
 docs/

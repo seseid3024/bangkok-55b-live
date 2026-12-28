@@ -5,13 +5,13 @@ android {
     namespace 'com.btc.happydong.bkk'
     compileSdk 35
     defaultConfig {
-        // 휴대폰에 이미 깔린 행복동+(예전 자동매매 화면 앱)와 같은 앱으로 설치돼 그 자리를 덮어쓴다.
-        // 예전 앱 versionCode 가 2 라서 그보다 커야 한다.
+        // 앱 식별자는 바꾸지 않는다: 휴대폰에 이미 깔린 앱(예전 이름 행복동+) 위에 그대로 덮어써져야 한다.
+        // 이름·아이콘만 리캅으로 바뀐다(1.2.0). versionCode 는 깔린 것보다 커야 한다.
         applicationId 'com.btc.happydong.plus'
         minSdk 26
         targetSdk 35
-        versionCode 10
-        versionName '1.1.0'
+        versionCode 11
+        versionName '1.2.0'
         buildConfigField 'String', 'HOME_URL', '"' + homeUrl + '"'
         manifestPlaceholders = [cleartext: homeUrl.startsWith('http://') ? 'true' : 'false']
     }
