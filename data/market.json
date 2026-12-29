@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-30T01:28:19+09:00",
- "updated_ts": 1798561699,
+ "updated_at": "2026-12-30T02:28:17+09:00",
+ "updated_ts": 1798565297,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1330.98,
+  "price": 1332.35,
   "prev_close": 1333.25,
-  "chg_pct": -0.17,
+  "chg_pct": -0.07,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -36,9 +36,9 @@
    1336.33,
    1336.25,
    1333.25,
-   1330.98
+   1332.35
   ],
-  "asof": "2026-12-30T01:28:12+09:00"
+  "asof": "2026-12-30T02:28:05+09:00"
  },
  "indices": {
   "NDX": {
@@ -46,9 +46,9 @@
    "long_name": "NASDAQ-100",
    "currency": "USD",
    "exchange": "Nasdaq GIDS",
-   "price": 27865.83,
+   "price": 27826.4,
    "prev_close": 27924.63,
-   "chg_pct": -0.21,
+   "chg_pct": -0.35,
    "high52": 31361.37,
    "low52": 22841.42,
    "div_last": null,
@@ -85,14 +85,14 @@
     27826.76,
     27528.26,
     28003.51,
-    27865.83
+    27826.4
    ],
-   "asof": "2026-12-30T01:28:18+09:00",
+   "asof": "2026-12-30T02:28:14+09:00",
    "high_52w": 31361.37,
    "low_52w": 22841.42,
-   "drawdown_52w_pct": -11.15,
-   "pos_52w_pct": 58.97,
-   "dd_pct": -11.15,
+   "drawdown_52w_pct": -11.27,
+   "pos_52w_pct": 58.51,
+   "dd_pct": -11.27,
    "tv": "OANDA:NAS100USD"
   },
   "SPX": {
@@ -100,9 +100,9 @@
    "long_name": "S&P 500",
    "currency": "USD",
    "exchange": "SNP",
-   "price": 7397.6,
+   "price": 7390.08,
    "prev_close": 7418.97,
-   "chg_pct": -0.29,
+   "chg_pct": -0.39,
    "high52": 7844.52,
    "low52": 6316.91,
    "div_last": null,
@@ -139,14 +139,14 @@
     7301.33,
     7318.07,
     7430.93,
-    7397.6
+    7390.08
    ],
-   "asof": "2026-12-30T01:28:21+09:00",
+   "asof": "2026-12-30T02:28:18+09:00",
    "high_52w": 7844.52,
    "low_52w": 6316.91,
-   "drawdown_52w_pct": -5.7,
-   "pos_52w_pct": 70.74,
-   "dd_pct": -5.7,
+   "drawdown_52w_pct": -5.79,
+   "pos_52w_pct": 70.25,
+   "dd_pct": -5.79,
    "tv": "OANDA:SPX500USD"
   }
  },
@@ -156,17 +156,17 @@
    "long_name": "NEOS NASDAQ-100(R) High Income ETF",
    "currency": "USD",
    "exchange": "NasdaqGM",
-   "price": 50.37,
+   "price": 50.31,
    "prev_close": 50.42,
-   "chg_pct": -0.1,
+   "chg_pct": -0.22,
    "high52": 57.84,
    "low52": 45.31,
    "div_ttm": 6.944,
-   "yield_pct": 13.79,
+   "yield_pct": 13.8,
    "div_last": 0.584,
    "div_last_date": "2026-11-18",
    "div_per_year": 12,
-   "yield_last_pct": 13.91,
+   "yield_last_pct": 13.93,
    "spark": [
     56.43,
     56.61,
@@ -197,14 +197,14 @@
     50.07,
     49.76,
     50.51,
-    50.37
+    50.31
    ],
-   "asof": "2026-12-30T01:28:21+09:00",
+   "asof": "2026-12-30T02:28:14+09:00",
    "high_52w": 57.84,
    "low_52w": 45.31,
-   "drawdown_52w_pct": -12.91,
-   "pos_52w_pct": 40.38,
-   "dd_pct": -12.91,
+   "drawdown_52w_pct": -13.02,
+   "pos_52w_pct": 39.9,
+   "dd_pct": -13.02,
    "tv": "NASDAQ:QQQI"
   },
   "SGOV": {
@@ -212,13 +212,13 @@
    "long_name": "iShares 0-3 Month Treasury Bond ETF",
    "currency": "USD",
    "exchange": "NYSE",
-   "price": 100.38,
+   "price": 100.39,
    "prev_close": 100.37,
    "chg_pct": 0.01,
    "high52": 100.74,
    "low52": 100.28,
    "div_ttm": 3.669,
-   "yield_pct": 3.66,
+   "yield_pct": 3.65,
    "div_last": 0.334,
    "div_last_date": "2026-12-18",
    "div_per_year": 12,
@@ -253,14 +253,14 @@
     100.29,
     100.3,
     100.37,
-    100.38
+    100.39
    ],
-   "asof": "2026-12-30T01:28:19+09:00",
+   "asof": "2026-12-30T02:28:18+09:00",
    "high_52w": 100.74,
    "low_52w": 100.28,
-   "drawdown_52w_pct": -0.36,
-   "pos_52w_pct": 21.74,
-   "dd_pct": -0.36,
+   "drawdown_52w_pct": -0.35,
+   "pos_52w_pct": 23.91,
+   "dd_pct": -0.35,
    "tv": "NYSE:SGOV"
   },
   "JEPQ": {
@@ -268,17 +268,17 @@
    "long_name": "JPMorgan Nasdaq Equity Premium Income ETF",
    "currency": "USD",
    "exchange": "NasdaqGM",
-   "price": 55.53,
+   "price": 55.48,
    "prev_close": 55.58,
-   "chg_pct": -0.09,
+   "chg_pct": -0.17,
    "high52": 61.72,
    "low52": 50.52,
    "div_ttm": 7.037,
-   "yield_pct": 12.67,
+   "yield_pct": 12.68,
    "div_last": 0.64,
    "div_last_date": "2026-12-01",
    "div_per_year": 12,
-   "yield_last_pct": 13.83,
+   "yield_last_pct": 13.84,
    "spark": [
     61.19,
     61.27,
@@ -309,14 +309,14 @@
     55.09,
     54.92,
     55.57,
-    55.53
+    55.49
    ],
-   "asof": "2026-12-30T01:28:21+09:00",
+   "asof": "2026-12-30T02:28:20+09:00",
    "high_52w": 61.72,
    "low_52w": 50.52,
-   "drawdown_52w_pct": -10.03,
-   "pos_52w_pct": 44.73,
-   "dd_pct": -10.03,
+   "drawdown_52w_pct": -10.11,
+   "pos_52w_pct": 44.29,
+   "dd_pct": -10.11,
    "tv": "NASDAQ:JEPQ"
   },
   "GPIQ": {
@@ -324,17 +324,17 @@
    "long_name": "Goldman Sachs Nasdaq-100 Premiu",
    "currency": "USD",
    "exchange": "NasdaqGM",
-   "price": 52.65,
+   "price": 52.59,
    "prev_close": 52.73,
-   "chg_pct": -0.16,
+   "chg_pct": -0.27,
    "high52": 59.83,
    "low52": 47.55,
    "div_ttm": 5.749,
-   "yield_pct": 10.92,
+   "yield_pct": 10.93,
    "div_last": 0.451,
    "div_last_date": "2026-12-01",
    "div_per_year": 12,
-   "yield_last_pct": 10.28,
+   "yield_last_pct": 10.29,
    "spark": [
     58.41,
     58.55,
@@ -365,14 +365,14 @@
     52.5,
     52.05,
     52.84,
-    52.65
+    52.59
    ],
-   "asof": "2026-12-30T01:27:34+09:00",
+   "asof": "2026-12-30T02:28:15+09:00",
    "high_52w": 59.83,
    "low_52w": 47.55,
-   "drawdown_52w_pct": -12.0,
-   "pos_52w_pct": 41.53,
-   "dd_pct": -12.0,
+   "drawdown_52w_pct": -12.1,
+   "pos_52w_pct": 41.04,
+   "dd_pct": -12.1,
    "tv": "NASDAQ:GPIQ"
   },
   "SPYI": {
@@ -380,17 +380,17 @@
    "long_name": "Neos S&P 500(R) High Income ETF",
    "currency": "USD",
    "exchange": "Cboe US",
-   "price": 50.93,
+   "price": 50.9,
    "prev_close": 51.06,
-   "chg_pct": -0.25,
+   "chg_pct": -0.32,
    "high52": 54.47,
    "low52": 47.51,
    "div_ttm": 5.785,
-   "yield_pct": 11.36,
+   "yield_pct": 11.37,
    "div_last": 0.516,
    "div_last_date": "2026-11-18",
    "div_per_year": 12,
-   "yield_last_pct": 12.16,
+   "yield_last_pct": 12.17,
    "spark": [
     53.87,
     54.01,
@@ -421,14 +421,14 @@
     50.27,
     50.41,
     51.12,
-    50.93
+    50.9
    ],
-   "asof": "2026-12-30T01:28:08+09:00",
+   "asof": "2026-12-30T02:28:12+09:00",
    "high_52w": 54.47,
    "low_52w": 47.51,
-   "drawdown_52w_pct": -6.5,
-   "pos_52w_pct": 49.14,
-   "dd_pct": -6.5,
+   "drawdown_52w_pct": -6.55,
+   "pos_52w_pct": 48.71,
+   "dd_pct": -6.55,
    "tv": "CBOE:SPYI"
   },
   "SCHD": {
@@ -436,9 +436,9 @@
    "long_name": "Schwab U.S. Dividend Equity ETF",
    "currency": "USD",
    "exchange": "NYSEArca",
-   "price": 34.88,
+   "price": 34.91,
    "prev_close": 34.93,
-   "chg_pct": -0.16,
+   "chg_pct": -0.06,
    "high52": 36.38,
    "low52": 27.28,
    "div_ttm": 1.057,
@@ -477,14 +477,14 @@
     34.19,
     34.34,
     34.82,
-    34.88
+    34.91
    ],
-   "asof": "2026-12-30T01:28:24+09:00",
+   "asof": "2026-12-30T02:28:14+09:00",
    "high_52w": 36.38,
    "low_52w": 27.28,
-   "drawdown_52w_pct": -4.12,
-   "pos_52w_pct": 83.52,
-   "dd_pct": -4.12,
+   "drawdown_52w_pct": -4.04,
+   "pos_52w_pct": 83.85,
+   "dd_pct": -4.04,
    "tv": "AMEX:SCHD"
   },
   "VOO": {
@@ -492,9 +492,9 @@
    "long_name": "Vanguard S&P 500 ETF",
    "currency": "USD",
    "exchange": "NYSEArca",
-   "price": 677.3,
+   "price": 676.58,
    "prev_close": 679.22,
-   "chg_pct": -0.28,
+   "chg_pct": -0.39,
    "high52": 718.47,
    "low52": 578.46,
    "div_ttm": 7.701,
@@ -533,14 +533,14 @@
     670.7,
     669.94,
     680.68,
-    677.3
+    676.58
    ],
-   "asof": "2026-12-30T01:28:26+09:00",
+   "asof": "2026-12-30T02:28:25+09:00",
    "high_52w": 718.47,
    "low_52w": 578.46,
-   "drawdown_52w_pct": -5.73,
-   "pos_52w_pct": 70.59,
-   "dd_pct": -5.73,
+   "drawdown_52w_pct": -5.83,
+   "pos_52w_pct": 70.08,
+   "dd_pct": -5.83,
    "tv": "AMEX:VOO"
   }
  },
@@ -602,6 +602,6 @@
    "U.S. Treasury"
   ]
  },
- "market_asof": "2026-12-30T01:28:21+09:00",
+ "market_asof": "2026-12-30T02:28:18+09:00",
  "errors": []
 }
