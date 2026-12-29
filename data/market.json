@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-29T22:28:18+09:00",
- "updated_ts": 1798550898,
+ "updated_at": "2026-12-29T23:28:27+09:00",
+ "updated_ts": 1798554507,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1331.19,
+  "price": 1331.14,
   "prev_close": 1333.25,
-  "chg_pct": -0.15,
+  "chg_pct": -0.16,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -36,9 +36,9 @@
    1336.33,
    1336.25,
    1333.25,
-   1331.19
+   1331.14
   ],
-  "asof": "2026-12-29T22:28:07+09:00"
+  "asof": "2026-12-29T23:28:24+09:00"
  },
  "indices": {
   "NDX": {
@@ -558,13 +558,13 @@
  "rates": {
   "fed_effr": {
    "value": 4.14,
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "source": "NY Fed"
   },
   "fed_target": {
    "low": 4.0,
    "high": 4.25,
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "source": "NY Fed"
   },
   "us3m": {
@@ -588,12 +588,12 @@
    "source": "U.S. Treasury"
   },
   "irx": {
-   "value": 4.31,
+   "value": 4.34,
    "date": "2026-12-29",
    "source": "Yahoo"
   },
   "tnx": {
-   "value": 5.04,
+   "value": 5.07,
    "date": "2026-12-29",
    "source": "Yahoo"
   },
