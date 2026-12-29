@@ -99,7 +99,7 @@
     ['건보 급여정지', '출국 90일 후 신청 · 월 0원 (연 +408만)'],
     ['토스 2통장 분리', '생활비 전용 통장 / 나눠모으기 통장'],
     ['태국 P.N.D. 90', '연 180일+ 거주 · 다음 해 1~3월 신고 (연 139만)'],
-    ['국내보험 13.6만/월', '삼성생명+흥국화재 · 2035.07 완납 후 0원'],
+    ['국내보험 14.5만/월', '삼성생명 6.15만 + 흥국화재 8.38만 · 2035.07 완납 후 0원'],
   ];
 
   /* ------------------------------------------------------------------ */
@@ -490,7 +490,7 @@
     $('#kpiGrid').innerHTML = `
       <div class="kpi"><div class="l">평가액</div><div class="v">${eok(S.total)}</div><div class="s">${PF_NAME[state.portfolio]} · 환율 ${nf(fx, 2)}</div></div>
       <div class="kpi"><div class="l">세후 월배당 (추정)</div><div class="v">${man(S.netM)}</div><div class="s">${S.recent ? `최근 분배금 기준 · 1년 평균 ${man(S.ttmNetM)}` : `최근 1년 평균 기준 · 연 ${eok(S.netY)}`}</div></div>
-      <div class="kpi"><div class="l">월 고정비</div><div class="v">${man(S.fixedM)}</div><div class="s">생활 200 · 양육 100 · 보험 13.6 · 안심 3.5</div></div>
+      <div class="kpi"><div class="l">월 고정비</div><div class="v">${man(S.fixedM)}</div><div class="s">생활 200 · 양육 100 · 보험 14.5 · 안심 3.5</div></div>
       <div class="kpi"><div class="l">월 잔여</div><div class="v ${leftCls}">${(S.leftM >= 0 ? '+' : '−') + man(Math.abs(S.leftM))}</div><div class="s">지방세 · 태국세 뺀 뒤</div></div>`;
 
     renderLife();
