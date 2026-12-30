@@ -868,10 +868,17 @@
       return d;
     };
     const T1 = 5.0, T2 = 4.35, TR = 1.35;
+    // 초록 매수 아크(출발 → 1단계 → 2단계 → 3단계): s=0이 출발, s=π가 3단계
+    const TAU = 2 * Math.PI, S1 = TAU - T1, S2 = TAU - T2;
+    const green = (a, b) => arc(TAU - a, TAU - b);
     return {
       node: [pt(0), pt(T1), pt(T2), pt(Math.PI), pt(2.0), pt(1.0)],
       x: pt(0.62),
-      paths: { shell: arc(0, 2 * Math.PI), s0: arc(2 * Math.PI, T1), s1: arc(T1, T2), s2: arc(T2, Math.PI), blue: arc(Math.PI, TR), red: arc(TR, 0) },
+      paths: {
+        shell: arc(0, 2 * Math.PI), s0: arc(2 * Math.PI, T1), s1: arc(T1, T2), s2: arc(T2, Math.PI),
+        blue: arc(Math.PI, TR), red: arc(TR, 0),
+        green: green(0, Math.PI), g0: green(0, S1), g1: green(S1, S2), g2: green(S2, Math.PI),
+      },
     };
   })();
   const EGG_NODES = [
@@ -893,6 +900,9 @@
         <radialGradient id="eggFill" cx="50%" cy="46%" r="64%"><stop offset="0%" stop-color="#172036"/><stop offset="66%" stop-color="#10151F"/><stop offset="100%" stop-color="#0C1018"/></radialGradient>
         <marker id="egArrG" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00C087"/></marker>
         <marker id="egArrY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F0A020"/></marker>
+        <radialGradient id="eggBeaconHalo" cx="50%" cy="50%" r="50%"><stop offset="0%" class="egg-hs0"/><stop offset="42%" class="egg-hs1"/><stop offset="100%" class="egg-hs2"/></radialGradient>
+        <radialGradient id="eggCoreGrad" cx="40%" cy="34%" r="74%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="42%" class="egg-hs3"/><stop offset="100%" class="egg-hs4"/></radialGradient>
+        <filter id="eggSoftGlow" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="2.4"/></filter>
       </defs>
       <path class="egg-shell" d="${P.shell}" fill="url(#eggFill)"/>
       ${seg(0, P.s0)}${seg(1, P.s1)}${seg(2, P.s2)}
@@ -900,14 +910,24 @@
       <path class="egg-blue-core" d="${P.blue}"/>
       <path class="egg-blue-flow" d="${P.blue}"/>
       <path class="egg-red" d="${P.red}"/>
+      <g id="eggTraceG" class="egg-trace-g" aria-hidden="true">
+        <path id="eggTraceGlow" class="egg-trace-glow" d="${P.green}"/>
+        <path id="eggTrace" class="egg-trace" d="${P.green}"/>
+        <path id="eggComet" class="egg-comet" d="${P.green}"/>
+      </g>
+      <g id="eggMeasure" fill="none" stroke="none" aria-hidden="true">
+        <path id="eggM0" d="${P.g0}"/><path id="eggM1" d="${P.g1}"/><path id="eggM2" d="${P.g2}"/>
+      </g>
       <g class="egg-x">
         <circle cx="${f(X[0])}" cy="${f(X[1])}" r="11" fill="#170B0E" stroke="#F6465D" stroke-width="2"/>
         <path d="M${f(X[0] - 4.2)} ${f(X[1] - 4.2)}L${f(X[0] + 4.2)} ${f(X[1] + 4.2)}M${f(X[0] + 4.2)} ${f(X[1] - 4.2)}L${f(X[0] - 4.2)} ${f(X[1] + 4.2)}" stroke="#F6465D" stroke-width="2.4" stroke-linecap="round" fill="none"/>
       </g>
-      <rect x="120" y="144" width="120" height="70" rx="13" fill="rgba(9,12,18,.8)" stroke="rgba(255,255,255,.09)"/>
+      <rect id="eggNowBox" class="egg-nowbox" x="120" y="144" width="120" height="70" rx="13" fill="rgba(9,12,18,.8)"/>
+      <rect id="eggNowSweep" class="egg-nowsweep" x="120" y="144" width="120" height="70" rx="13" pathLength="100" fill="none"/>
       <text x="180" y="161" text-anchor="middle" font-size="9" font-weight="700" fill="#787B86" letter-spacing="1.2">현재 위치</text>
       <text id="eggNowDd" x="180" y="184" text-anchor="middle" font-size="14" font-weight="800" fill="#F2F4F8">^NDX —</text>
       <text id="eggNowStage" x="180" y="202" text-anchor="middle" font-size="10" font-weight="800" fill="#F0A020">—</text>
+      <path class="egg-gold-glow" d="M 256 300 Q 180 324 104 298"/>
       <path class="egg-gold" d="M 256 300 Q 180 324 104 298" marker-end="url(#egArrY)"/>
       <text x="180" y="334" text-anchor="middle" font-size="12" font-weight="800" fill="#F2F4F8">원금 매도 0원</text>
       <text x="180" y="348" text-anchor="middle" font-size="8.8" font-weight="600" fill="#787B86">평생 배당 · 보유 구조</text>
@@ -965,21 +985,139 @@
         <circle class="egg-dot" cx="${f(n5[0])}" cy="${f(n5[1])}" r="6"/>
       </g>
       <g id="eggBeacon" class="egg-beacon" style="transform:translate(${f(n0[0])}px, ${f(n0[1])}px)">
-        <circle class="egg-halo" r="13"/>
-        <circle class="egg-ping" r="6"/>
-        <circle class="egg-ping p2" r="6"/>
-        <circle class="egg-bdot" r="4.2"/>
+        <circle class="egg-glow" r="26" fill="url(#eggBeaconHalo)"/>
+        <g id="eggOrbit" class="egg-orbit">
+          <circle class="egg-orbit-ring" r="15.5"/>
+          <line class="egg-orbit-tick" x1="0" y1="-19.2" x2="0" y2="-16.6"/>
+          <line class="egg-orbit-tick" x1="0" y1="19.2" x2="0" y2="16.6"/>
+          <line class="egg-orbit-tick" x1="-19.2" y1="0" x2="-16.6" y2="0"/>
+          <line class="egg-orbit-tick" x1="19.2" y1="0" x2="16.6" y2="0"/>
+        </g>
+        <g id="eggRipple" class="egg-ripple-g">
+          <circle class="egg-ripple" r="6"/>
+          <circle class="egg-ripple r2" r="6"/>
+        </g>
+        <circle class="egg-bring" r="8.4"/>
+        <circle class="egg-bcore" r="6.2" fill="url(#eggCoreGrad)"/>
+        <circle class="egg-bdot" r="3.2"/>
+        <circle class="egg-glint" cx="-1.8" cy="-2.1" r="1.35"/>
       </g>
     </svg>`;
+  }
+
+  /* 비콘 위치: ^NDX 낙폭을 초록 아크 위 정확한 길이로 환산
+     0% → 출발, −10% → 1단계, −20% → 2단계, −30% 이하 → 3단계.
+     예) −11.50% = 1단계에서 2단계 쪽으로 15% (−10 → −20 구간의 0.15) */
+  const eggAnim = { ready: false, lens: null, total: 0, raf: 0, cur: 0, from: 0, target: 0, start: 0, dur: 0, entered: false };
+  const EGG_TONES = [['#F0C05A', '#FFE7B0'], ['#56D364', '#B7F7C1'], ['#56D364', '#B7F7C1'], ['#FF7B72', '#FFC4BF']];
+
+  function eggReduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function eggInitGeo() {
+    if (eggAnim.ready) return true;
+    const tr = $('#eggTrace'), m0 = $('#eggM0'), m1 = $('#eggM1'), m2 = $('#eggM2');
+    if (!tr || !m0 || !m1 || !m2) return false;
+    const total = tr.getTotalLength();
+    const l0 = m0.getTotalLength(), l1 = m1.getTotalLength(), l2 = m2.getTotalLength();
+    const k = total / ((l0 + l1 + l2) || 1);
+    eggAnim.lens = [l0 * k, l1 * k, l2 * k];
+    eggAnim.total = total;
+    const glow = $('#eggTraceGlow');
+    [glow, tr].forEach((p) => { if (p) p.style.strokeDasharray = total.toFixed(2) + ' ' + total.toFixed(2); });
+    eggAnim.ready = true;
+    return true;
+  }
+  function eggLenForDd(dd) {
+    const L = eggAnim.lens;
+    if (!L) return 0;
+    const d = Number(dd);
+    if (!isFinite(d) || d >= 0) return 0;
+    if (d > -10) return L[0] * Math.min(1, -d / 10);
+    if (d > -20) return L[0] + L[1] * ((-d - 10) / 10);
+    if (d > -30) return L[0] + L[1] + L[2] * ((-d - 20) / 10);
+    return L[0] + L[1] + L[2];
+  }
+  function eggPaint(len) {
+    const tr = $('#eggTrace');
+    if (!tr || !eggAnim.ready) return;
+    const total = eggAnim.total;
+    const cur = Math.max(0, Math.min(total, len));
+    const off = (total - cur).toFixed(2);
+    tr.style.strokeDashoffset = off;
+    const glow = $('#eggTraceGlow');
+    if (glow) glow.style.strokeDashoffset = off;
+    const comet = $('#eggComet');
+    if (comet) {
+      const tail = Math.min(cur, 30);
+      comet.style.strokeDasharray = (tail > 0.3 ? tail.toFixed(2) : '0') + ' ' + total.toFixed(2);
+      comet.style.strokeDashoffset = (tail - cur).toFixed(2);
+      comet.style.opacity = cur > 0.5 ? '1' : '0';
+    }
+    const pt = tr.getPointAtLength(cur);
+    const be = $('#eggBeacon');
+    if (be) be.style.transform = `translate(${pt.x.toFixed(2)}px, ${pt.y.toFixed(2)}px)`;
+    eggAnim.cur = cur;
+  }
+  function eggCancel() {
+    if (eggAnim.raf) { cancelAnimationFrame(eggAnim.raf); eggAnim.raf = 0; }
+  }
+  function eggStop() { eggCancel(); eggAnim.dur = 0; }
+  function eggRun() {
+    eggCancel();
+    const step = (now) => {
+      const A = eggAnim;
+      const p = A.dur > 0 ? Math.min(1, (now - A.start) / A.dur) : 1;
+      const e = 1 - Math.pow(1 - p, 3); // cubic ease-out
+      if (p < 1) {
+        eggPaint(A.from + (A.target - A.from) * e);
+        A.raf = requestAnimationFrame(step);
+      } else {
+        A.raf = 0; A.dur = 0;
+        eggPaint(A.target);
+      }
+    };
+    eggAnim.raf = requestAnimationFrame(step);
+  }
+  function eggPlayEntry(dd) {
+    if (!eggInitGeo()) return;
+    const target = eggLenForDd(dd);
+    eggAnim.entered = true;
+    eggAnim.target = target;
+    if (eggReduced()) { eggStop(); eggPaint(target); return; }
+    eggAnim.from = 0;
+    eggAnim.start = performance.now();
+    eggAnim.dur = 1400;
+    eggPaint(0);
+    eggRun();
+  }
+  function eggMoveTo(dd) {
+    if (!eggInitGeo()) return;
+    const target = eggLenForDd(dd);
+    const A = eggAnim;
+    if (!A.entered || eggReduced()) { eggStop(); eggPaint(target); return; }
+    if (Math.abs(target - A.target) < 0.05) return;
+    if (A.raf) { A.target = target; return; }
+    A.from = A.cur;
+    A.target = target;
+    A.start = performance.now();
+    A.dur = 650;
+    eggRun();
+  }
+  function eggSetTone(stage) {
+    const svg = $('#eggSvg');
+    if (!svg) return;
+    const c = EGG_TONES[stage] || EGG_TONES[0];
+    svg.style.setProperty('--egg-c', c[0]);
+    svg.style.setProperty('--egg-c-bright', c[1]);
   }
 
   function updateEgg() {
     if (!state.market || !$('#eggSvg')) return;
     const t = triggerInfo();
     const badge = triggerBadge();
-    const p = EGG.node[t.stage];
-    const be = $('#eggBeacon');
-    if (be) be.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
+    eggSetTone(t.stage);
+    eggMoveTo(t.dd);
     const ddEl = $('#eggNowDd');
     if (ddEl) ddEl.textContent = '^NDX ' + pctStr(t.dd);
     const stEl = $('#eggNowStage');
@@ -1009,8 +1147,13 @@
   function renderEgg() {
     if (!state.market) return;
     const wrap = $('#eggSvgWrap');
-    if (wrap && !$('#eggSvg')) wrap.innerHTML = eggSvgHtml();
+    if (wrap && !$('#eggSvg')) {
+      wrap.innerHTML = eggSvgHtml();
+      eggStop();
+      eggAnim.ready = false; eggAnim.cur = 0; eggAnim.target = 0; eggAnim.entered = false;
+    }
     updateEgg();
+    if (state.tab === 'signals' && !eggAnim.entered) eggPlayEntry(triggerInfo().dd);
   }
 
   function renderSignals() {
@@ -1426,6 +1569,7 @@
       if (!state.chartMounted || state.chartSym !== state.symbol) mountTvChart(state.symbol);
     }
     if (state.market) liveRender();
+    if (tab === 'signals' && state.market) eggPlayEntry(triggerInfo().dd);
     window.scrollTo(0, 0);
   }
 

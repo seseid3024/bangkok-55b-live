@@ -762,12 +762,36 @@ body {
 .egg-node.cur .egg-pill { fill: #1C2438; }
 .egg-node:focus-visible .egg-pill { stroke: #fff; }
 
-.egg-beacon { pointer-events: none; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
-.egg-halo { fill: rgba(240, 160, 32, .16); }
-.egg-ping { fill: none; stroke: #FFC24D; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; animation: eggPulse 2.2s ease-out infinite; opacity: 0; }
-.egg-ping.p2 { animation-delay: 1.1s; }
-@keyframes eggPulse { 0% { transform: scale(.45); opacity: .95; } 70% { opacity: .2; } 100% { transform: scale(2.4); opacity: 0; } }
-.egg-bdot { fill: #FFD37A; stroke: #0B0E11; stroke-width: 1.6; }
+/* 비콘 — 경로 활공 트레이스 + 다층 레이더 비콘 (무대 색 --egg-c) */
+.egg-svg { --egg-c: #56D364; --egg-c-bright: #B7F7C1; }
+.egg-hs0 { stop-color: var(--egg-c); stop-opacity: .62; }
+.egg-hs1 { stop-color: var(--egg-c); stop-opacity: .25; }
+.egg-hs2 { stop-color: var(--egg-c); stop-opacity: 0; }
+.egg-hs3 { stop-color: var(--egg-c); stop-opacity: 1; }
+.egg-hs4 { stop-color: var(--egg-c); stop-opacity: .95; }
+.egg-trace-glow { fill: none; stroke: var(--egg-c); stroke-width: 8; stroke-linecap: round; opacity: .34; filter: url(#eggSoftGlow); }
+.egg-trace { fill: none; stroke: var(--egg-c); stroke-width: 2.6; stroke-linecap: round; opacity: .96; }
+.egg-comet { fill: none; stroke: #FFFFFF; stroke-width: 2.3; stroke-linecap: round; opacity: 0; }
+.egg-gold-glow { fill: none; stroke: #F0A020; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 4 5; opacity: .3; filter: url(#eggSoftGlow); animation: eggFlowG 2.8s linear infinite; }
+.egg-nowbox { stroke: var(--egg-c); stroke-width: 1.1; stroke-opacity: .22; animation: eggCardGlow 3.6s ease-in-out infinite; }
+.egg-nowsweep { stroke: var(--egg-c-bright); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 14 86; stroke-dashoffset: 0; opacity: .9; filter: drop-shadow(0 0 2.5px var(--egg-c)); animation: eggBorderSweep 4.4s linear infinite; }
+@keyframes eggBorderSweep { to { stroke-dashoffset: -100; } }
+@keyframes eggCardGlow { 0%, 100% { stroke-opacity: .2; } 50% { stroke-opacity: .62; } }
+.egg-beacon { pointer-events: none; }
+.egg-glow { transform-box: fill-box; transform-origin: center; animation: eggBreath 3.4s ease-in-out infinite; }
+@keyframes eggBreath { 0%, 100% { transform: scale(.82); opacity: .78; } 50% { transform: scale(1.12); opacity: 1; } }
+.egg-orbit { transform-box: fill-box; transform-origin: center; animation: eggOrbitSpin 7s linear infinite; }
+.egg-orbit-ring { fill: none; stroke: var(--egg-c); stroke-width: 1; stroke-dasharray: 2.4 4.4; opacity: .58; }
+.egg-orbit-tick { stroke: var(--egg-c); stroke-width: 1.2; stroke-linecap: round; opacity: .78; }
+@keyframes eggOrbitSpin { to { transform: rotate(360deg); } }
+.egg-ripple { fill: none; stroke: var(--egg-c); stroke-width: 1.7; transform-box: fill-box; transform-origin: center; animation: eggRadar 2.6s cubic-bezier(.16, .62, .32, 1) infinite; opacity: 0; }
+.egg-ripple.r2 { animation-delay: 1.3s; }
+@keyframes eggRadar { 0% { transform: scale(.5); opacity: .85; } 70% { opacity: .22; } 100% { transform: scale(3.1); opacity: 0; } }
+.egg-bring { fill: none; stroke: var(--egg-c); stroke-width: 1.2; opacity: .42; }
+.egg-bcore { stroke: #0B0E11; stroke-width: 1.6; filter: drop-shadow(0 0 4px var(--egg-c)); transform-box: fill-box; transform-origin: center; animation: eggCorePulse 3.4s ease-in-out infinite; }
+@keyframes eggCorePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.egg-bdot { fill: #FFFFFF; opacity: .94; }
+.egg-glint { fill: #FFFFFF; opacity: .9; }
 
 .egg-detail { display: flex; align-items: center; gap: 7px; margin-top: 8px; padding: 9px 11px; border-radius: 9px; background: var(--bg-2); border: 1px solid var(--line-soft); font-size: 10.8px; font-weight: 700; color: var(--tx); white-space: nowrap; overflow: hidden; min-height: 36px; }
 .egg-ddot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
@@ -803,6 +827,10 @@ body {
 .kpi .s { white-space: normal; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  .egg-ping { opacity: .5; }
+  .egg-glow, .egg-orbit, .egg-bcore, .egg-ripple, .egg-nowsweep { animation: none !important; }
+  .egg-ripple { opacity: .45; transform: scale(1.9); }
+  .egg-ripple.r2 { opacity: 0; }
+  .egg-nowsweep { display: none; }
+  .egg-nowbox { stroke-opacity: .45; }
   .live-pill .dot::after { display: none; }
 }
