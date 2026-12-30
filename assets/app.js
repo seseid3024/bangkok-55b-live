@@ -924,7 +924,7 @@
       </g>
       <rect id="eggNowBox" class="egg-nowbox" x="120" y="144" width="120" height="70" rx="13" fill="rgba(9,12,18,.8)"/>
       <rect id="eggNowSweep" class="egg-nowsweep" x="120" y="144" width="120" height="70" rx="13" pathLength="100" fill="none"/>
-      <text x="180" y="161" text-anchor="middle" font-size="9" font-weight="700" fill="#787B86" letter-spacing="1.2">현재 위치</text>
+      <text x="180" y="161" text-anchor="middle" font-size="9" font-weight="700" fill="#E8BE6A" letter-spacing="1.2">현재 위치</text>
       <text id="eggNowDd" x="180" y="184" text-anchor="middle" font-size="14" font-weight="800" fill="#F2F4F8">^NDX —</text>
       <text id="eggNowStage" x="180" y="202" text-anchor="middle" font-size="10" font-weight="800" fill="#F0A020">—</text>
       <path class="egg-gold-glow" d="M 256 300 Q 180 324 104 298"/>
@@ -985,7 +985,7 @@
         <circle class="egg-dot" cx="${f(n5[0])}" cy="${f(n5[1])}" r="6"/>
       </g>
       <g id="eggBeacon" class="egg-beacon" style="transform:translate(${f(n0[0])}px, ${f(n0[1])}px)">
-        <circle class="egg-glow" r="26" fill="url(#eggBeaconHalo)"/>
+        <circle class="egg-glow" r="30" fill="url(#eggBeaconHalo)"/>
         <g id="eggOrbit" class="egg-orbit">
           <circle class="egg-orbit-ring" r="15.5"/>
           <line class="egg-orbit-tick" x1="0" y1="-19.2" x2="0" y2="-16.6"/>
@@ -1009,11 +1009,11 @@
      0% → 출발, −10% → 1단계, −20% → 2단계, −30% 이하 → 3단계.
      예) −11.50% = 1단계에서 2단계 쪽으로 15% (−10 → −20 구간의 0.15) */
   const eggAnim = { ready: false, lens: null, total: 0, raf: 0, cur: 0, from: 0, target: 0, start: 0, dur: 0, entered: false };
+  /* 경로 트레이스 색 — 초록 트랙과 같은 계열 */
   const EGG_TONES = [['#F0C05A', '#FFE7B0'], ['#56D364', '#B7F7C1'], ['#56D364', '#B7F7C1'], ['#FF7B72', '#FFC4BF']];
-
-  function eggReduced() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
+  /* 비콘 색 [본체, 밝은 끝, 깊은 글로우] — 초록 트랙 위에서 튀는 골드-화이트(0·1·2단계), 3단계 핫 코랄-화이트.
+     비콘은 prefers-reduced-motion 설정과 무관하게 항상 움직인다. */
+  const EGG_BEACON = [['#FFD166', '#FFF1C2', '#FF9F1C'], ['#FFD166', '#FFF1C2', '#FF9F1C'], ['#FFD166', '#FFF1C2', '#FF9F1C'], ['#FF6B6B', '#FFE0DC', '#FF3B4E']];
   function eggInitGeo() {
     if (eggAnim.ready) return true;
     const tr = $('#eggTrace'), m0 = $('#eggM0'), m1 = $('#eggM1'), m2 = $('#eggM2');
@@ -1084,7 +1084,6 @@
     const target = eggLenForDd(dd);
     eggAnim.entered = true;
     eggAnim.target = target;
-    if (eggReduced()) { eggStop(); eggPaint(target); return; }
     eggAnim.from = 0;
     eggAnim.start = performance.now();
     eggAnim.dur = 1400;
@@ -1095,7 +1094,7 @@
     if (!eggInitGeo()) return;
     const target = eggLenForDd(dd);
     const A = eggAnim;
-    if (!A.entered || eggReduced()) { eggStop(); eggPaint(target); return; }
+    if (!A.entered) { eggStop(); eggPaint(target); return; }
     if (Math.abs(target - A.target) < 0.05) return;
     if (A.raf) { A.target = target; return; }
     A.from = A.cur;
@@ -1110,6 +1109,10 @@
     const c = EGG_TONES[stage] || EGG_TONES[0];
     svg.style.setProperty('--egg-c', c[0]);
     svg.style.setProperty('--egg-c-bright', c[1]);
+    const b = EGG_BEACON[stage] || EGG_BEACON[0];
+    svg.style.setProperty('--egg-b', b[0]);
+    svg.style.setProperty('--egg-b-bright', b[1]);
+    svg.style.setProperty('--egg-b-deep', b[2]);
   }
 
   function updateEgg() {
