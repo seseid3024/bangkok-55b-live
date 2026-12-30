@@ -69,7 +69,6 @@
   };
   const RATE_FLOOR = 3.5;
   const IDX_NAME = { NDX: '나스닥100', SPX: 'S&P 500' };
-  const PF_NAME = { q9: '관망안', v8: '기본형 5종' };
 
   const SCEN_A = {
     1: {
@@ -109,7 +108,6 @@
   const state = {
     tab: 'markets',
     symbol: 'NDX',
-    portfolio: 'q9',
     mode: 'A',
     scenA: 1,
     scenB: 1,
@@ -203,7 +201,7 @@
   function lifeStatus() {
     const L = state.plan && state.plan.life;
     if (!L || !state.market || !state.holdings) return null;
-    const S = pfStats(state.portfolio), H = state.holdings, tx = H.tax, pr = livePrices(false);
+    const S = pfStats('q9'), H = state.holdings, tx = H.tax, pr = livePrices(false);
     const buf = L.buffer_man * 1e4, cut = L.cut_man * 1e4;
     const now = new Date();
     const yrs = Math.max(0, now.getFullYear() - L.guard_base_year);
@@ -240,7 +238,7 @@
     rows.push({ t: `${L.check_month}월 점검 · 오른 만큼 옮기기`, d: d3, tag: tag3, tone: tone3 });
     rows.push({ t: '현금이 바닥나면 파는 순서', d: '버퍼 현금 → SCHD · VOO → SPYI · GPIQ · JEPQ → QQQI', tag: '', tone: '' });
     return `<div class="life-top"><div><div class="l">이번 달 생활비 한도</div><div class="v">${m0(x.living - x.save)}</div></div>
-        <div class="s">${cuts.length ? `생활비 ${m0(x.living)} − ${cuts.join(' − ')}` : `생활비 ${m0(x.living)} 그대로`}<br>${PF_NAME[state.portfolio]} · 지금 시세 기준</div></div>`
+        <div class="s">${cuts.length ? `생활비 ${m0(x.living)} − ${cuts.join(' − ')}` : `생활비 ${m0(x.living)} 그대로`}<br>현재 보유 · 지금 시세 기준</div></div>`
       + rows.map((r) => `<div class="life-row"><div><div class="t">${r.t}</div><div class="d">${r.d}</div></div>${r.tag ? `<span class="life-tag ${r.tone}">${r.tag}</span>` : ''}</div>`).join('');
   }
   function renderLife() {
@@ -480,9 +478,8 @@
 
   function renderMarkets() {
     const M = state.market;
-    const S = pfStats(state.portfolio);
+    const S = pfStats('q9');
     const fx = M.fx.price;
-    $$('#pfSeg button').forEach((b) => b.classList.toggle('on', b.dataset.pf === state.portfolio));
     const tb = triggerBadge();
     const badge = $('#trigBadge');
     badge.className = 'trig-badge ' + tb.cls;
@@ -490,7 +487,7 @@
 
     const leftCls = S.leftM >= 0 ? 'up' : 'down';
     $('#kpiGrid').innerHTML = `
-      <div class="kpi"><div class="l">평가액</div><div class="v">${eok(S.total)}</div><div class="s">${PF_NAME[state.portfolio]} · 환율 ${nf(fx, 2)}</div></div>
+      <div class="kpi"><div class="l">평가액</div><div class="v">${eok(S.total)}</div><div class="s">QQQI · SGOV · 환율 ${nf(fx, 2)}</div></div>
       <div class="kpi"><div class="l">세후 월배당 (추정)</div><div class="v">${man(S.netM)}</div><div class="s">${S.recent ? `최근 분배금 기준 · 1년 평균 ${man(S.ttmNetM)}` : `최근 1년 평균 기준 · 연 ${eok(S.netY)}`}</div></div>
       <div class="kpi"><div class="l">월 고정비</div><div class="v">${man(S.fixedM)}</div><div class="s">생활 200 · 양육 100 · 보험 14.5 · 안심 3.5</div></div>
       <div class="kpi"><div class="l">월 잔여</div><div class="v ${leftCls}">${(S.leftM >= 0 ? '+' : '−') + man(Math.abs(S.leftM))}</div><div class="s">지방세 · 태국세 뺀 뒤</div></div>`;
@@ -534,6 +531,8 @@
     cur['dd-ndx'] = dd;
     const w = clamp(Math.abs(dd) / 40 * 100, 0, 100);
     const t = triggerInfo();
+    const pfNow = $('#pfNowText');
+    if (pfNow) pfNow.textContent = '반달걀 ' + EGG_NODES[t.stage].short;
     const nextLvl = t.stage < 3 ? -(t.stage + 1) * 10 : null;
     const footRight = nextLvl
       ? `다음 ${nextLvl}%까지 <b>${Math.abs(nextLvl - dd).toFixed(1)}%p</b>`
@@ -559,7 +558,6 @@
     // watchlist
     const heldMap = {};
     state.holdings.portfolios.q9.positions.forEach((p) => { heldMap[p.ticker] = p.shares; });
-    state.holdings.portfolios.v8.positions.forEach((p) => { if (!heldMap[p.ticker]) heldMap[p.ticker] = p.shares; });
     const ddTag = (v) => `<span class="ddtag ${v < 0 ? 'down' : 'up'}" data-f="dd-KEY">고점 ${pctStr(v, 1)}</span>`;
     const wl = [];
     wl.push('<div class="wl-group">지수 · 환율</div>');
@@ -588,7 +586,7 @@
       const ddv = e.drawdown_52w_pct != null ? e.drawdown_52w_pct : e.dd_pct;
       cur['px-' + tk] = e.price; cur['chg-' + tk] = e.chg_pct; cur['dd-' + tk] = ddv;
       wl.push(`<div class="wl-row" data-action="openChart" data-sym="${tk}">
-        <div class="wl-l"><div class="wl-tk">${tk}<i>${nf(heldMap[tk] || 0)}주</i></div><div class="wl-nm">${SHORT_NAME[tk] || e.name}</div></div>
+        <div class="wl-l"><div class="wl-tk">${tk}${heldMap[tk] ? `<i>${nf(heldMap[tk])}주</i>` : ''}</div><div class="wl-nm">${SHORT_NAME[tk] || e.name}</div></div>
         <div class="wl-spark">${sparkSVG(e.spark, e.chg_pct >= 0)}</div>
         <div class="wl-r"><div class="wl-px" data-f="px-${tk}">$${nf(e.price, 2)}</div><div class="badge-row"><span class="chg ${cls(e.chg_pct)}" data-f="chg-${tk}">${sgnPct(e.chg_pct)}</span>${ddTag(ddv).replace('KEY', tk)}</div></div>
       </div>`);
@@ -651,9 +649,9 @@
       const fx = M.fx.price;
       const hq = state.holdings.portfolios.q9.positions.find((x) => x.ticker === sym);
       const hv = state.holdings.portfolios.v8.positions.find((x) => x.ticker === sym);
-      const hold = hq ? { shares: hq.shares, pf: '관망안' } : hv ? { shares: hv.shares, pf: '기본형' } : null;
+      const hold = hq ? { shares: hq.shares, label: '보유' } : hv ? { shares: hv.shares, label: '전환 후 5종' } : null;
       const holdSpec = hold
-        ? `<div class="spec"><div class="sl">보유 · ${hold.pf}</div><div class="sv">${nf(hold.shares)}주</div><div class="ss">${eok(hold.shares * e.price * fx)}</div></div>`
+        ? `<div class="spec"><div class="sl">${hold.label}</div><div class="sv">${nf(hold.shares)}주</div><div class="ss">${eok(hold.shares * e.price * fx)}</div></div>`
         : '<div class="spec"><div class="sl">보유</div><div class="sv">—</div><div class="ss">보유 없음</div></div>';
       specs = `
         <div class="spec"><div class="sl">1일 등락</div><div class="sv ${cls(e.chg_pct)}">${sgnPct(e.chg_pct)}</div><div class="ss">전일 $${nf(e.prev_close, 2)}</div></div>
@@ -883,6 +881,7 @@
     { tone: 'green', short: '3단계', d: '−30% · SGOV 0.75억 → JEPQ · SPYI · SCHD 각 2,500만' },
     { tone: 'blue', short: '회복', d: '잉여 배당 분기 SCHD 65 · VOO 35 · −10%면 당겨 매수' },
     { tone: 'red', short: '고점', d: 'SGOV 복귀 금지 · 리밸런싱 시 4.64억 → 2.15억' },
+    { tone: 'amber', short: '12월 예외', long: true, d: '1년 1회(12월) 부족할 때만 · 차익 안에서 1년치 이동 (50만 미만 패스)' },
   ];
 
   function eggSvgHtml() {
@@ -893,7 +892,7 @@
       <defs>
         <radialGradient id="eggFill" cx="50%" cy="46%" r="64%"><stop offset="0%" stop-color="#172036"/><stop offset="66%" stop-color="#10151F"/><stop offset="100%" stop-color="#0C1018"/></radialGradient>
         <marker id="egArrG" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00C087"/></marker>
-        <marker id="egArrY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F0A020"/></marker>
+        <marker id="egArrY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F0A020"/></marker>
       </defs>
       <path class="egg-shell" d="${P.shell}" fill="url(#eggFill)"/>
       ${seg(0, P.s0)}${seg(1, P.s1)}${seg(2, P.s2)}
@@ -909,12 +908,19 @@
       <text x="180" y="161" text-anchor="middle" font-size="9" font-weight="700" fill="#787B86" letter-spacing="1.2">현재 위치</text>
       <text id="eggNowDd" x="180" y="184" text-anchor="middle" font-size="14" font-weight="800" fill="#F2F4F8">^NDX —</text>
       <text id="eggNowStage" x="180" y="202" text-anchor="middle" font-size="10" font-weight="800" fill="#F0A020">—</text>
-      <rect x="112" y="226" width="136" height="40" rx="10" fill="rgba(240,160,32,.07)" stroke="rgba(240,160,32,.42)"/>
-      <text x="180" y="241.5" text-anchor="middle" font-size="9" font-weight="700" fill="#E9BE74">유일한 예외 · 12월</text>
-      <text x="180" y="255.5" text-anchor="middle" font-size="9" font-weight="800" fill="#F7D08A">차익만 SPYI · GPIQ 반반</text>
-      <path class="egg-gold" d="M 150 292 Q 180 312 210 292" marker-start="url(#egArrY)" marker-end="url(#egArrY)"/>
-      <text x="180" y="332" text-anchor="middle" font-size="12" font-weight="800" fill="#F2F4F8">원금 매도 0원</text>
-      <text x="180" y="346" text-anchor="middle" font-size="8.8" font-weight="600" fill="#787B86">평생 배당 · 보유 구조</text>
+      <path class="egg-gold" d="M 256 300 Q 180 324 104 298" marker-end="url(#egArrY)"/>
+      <text x="180" y="334" text-anchor="middle" font-size="12" font-weight="800" fill="#F2F4F8">원금 매도 0원</text>
+      <text x="180" y="348" text-anchor="middle" font-size="8.8" font-weight="600" fill="#787B86">평생 배당 · 보유 구조</text>
+      <g class="egg-node t-amber egg-exc" data-action="egg-node" data-node="6" tabindex="0" role="button" aria-label="12월 예외 · 배당 부족 시 · SCHD·VOO 차익 → SPYI·GPIQ">
+        <rect class="egg-hit" x="88" y="218" width="184" height="54" rx="14"/>
+        <rect class="egg-pill" x="92" y="222" width="176" height="46" rx="12"/>
+        <text class="egg-pt exc-t1" x="180" y="241" text-anchor="middle">12월 예외 · 배당 부족 시</text>
+        <text class="egg-pt exc-t2" x="180" y="258" text-anchor="middle">SCHD·VOO 차익 → SPYI·GPIQ</text>
+        <text class="egg-pt exc-end" x="236" y="293" text-anchor="middle">SCHD·VOO</text>
+        <text class="egg-pt exc-end" x="128" y="290" text-anchor="middle">SPYI·GPIQ</text>
+        <circle class="egg-hit" cx="180" cy="311.5" r="16"/>
+        <circle class="egg-dot" cx="180" cy="311.5" r="5.5"/>
+      </g>
       <g class="egg-node t-amber" data-action="egg-node" data-node="0" tabindex="0" role="button" aria-label="출발">
         <rect class="egg-hit" x="80" y="4" width="200" height="28" rx="14"/>
         <circle class="egg-hit" cx="${f(n0[0])}" cy="${f(n0[1])}" r="22"/>
@@ -992,7 +998,10 @@
     const dEl = $('#eggDetail');
     if (dEl) {
       const html = `<i class="egg-ddot t-${sel.tone}"></i><span class="egg-dk">${sel.short}${pick === t.stage ? ' · 지금' : ''}</span><span class="egg-dr">${sel.d}</span>`;
-      if (dEl._html !== html) { dEl.innerHTML = html; dEl._html = html; }
+      if (dEl._html !== html) {
+        dEl.innerHTML = html; dEl._html = html;
+        dEl.classList.toggle('long', !!sel.long);
+      }
     }
     const em = $('#eggMeta');
     if (em) em.textContent = `^NDX ${pctStr(t.dd)} · ${EGG_NODES[t.stage].short}`;
@@ -1031,7 +1040,7 @@
     const sm = (x) => (x >= 0 ? '+' : '−') + fm(x);
     const stress = (s) => `${s.loss_krw >= 1e8 ? '−' + (s.loss_krw / 1e8).toFixed(2) + '억' : '−' + Math.round(s.loss_krw / 1e4).toLocaleString('en-US') + '만'}<small>${s.pct.toFixed(1)}%</small>`;
 
-    let h = `<div class="cmp-head"><span>월 기준</span><span class="${state.portfolio === 'q9' ? 'on' : ''}">관망안</span><span class="${state.portfolio === 'v8' ? 'on' : ''}">기본형</span></div>`;
+    let h = `<div class="cmp-head"><span>월 기준</span><span class="on">지금 보유</span><span>전환 후 5종</span></div>`;
     const rows = [
       [A.recent && B.recent ? '세후 월배당 (최근 분배금)' : '세후 월배당 (1년 평균)', fm(A.netM), fm(B.netM), 'big', ''],
       ['지방세', '−' + fm(A.localM), '−' + fm(B.localM), 'dimrow', ''],
@@ -1049,7 +1058,7 @@
     $('#cmpCard').innerHTML = h;
 
     // holdings donut
-    const S = pfStats(state.portfolio);
+    const S = pfStats('q9');
     const segs = S.rows.map((r) => ({ ticker: r.ticker, val: r.valKrw, color: COLORS[r.ticker] || '#888', shares: r.shares }));
     if (S.p.buffer_krw > 0) segs.push({ ticker: 'CASH', val: S.p.buffer_krw, color: COLORS.CASH, shares: 0 });
     const total = S.total;
@@ -1061,8 +1070,7 @@
       circles += `<circle cx="62" cy="62" r="46" fill="none" stroke="${s.color}" stroke-width="14" stroke-dasharray="${dash.toFixed(2)} ${(C - dash).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 62 62)"/>`;
       acc += len;
     });
-    let hh = `<div class="seg" style="margin-bottom:10px;max-width:320px"><button class="${state.portfolio === 'q9' ? 'on' : ''}" data-action="pf" data-pf="q9">관망안</button><button class="${state.portfolio === 'v8' ? 'on' : ''}" data-action="pf" data-pf="v8">기본형 5종</button></div>`;
-    hh += `<div class="hold-grid"><div class="donut-wrap"><svg viewBox="0 0 124 124" role="img" aria-label="보유 비중 도넛"><circle cx="62" cy="62" r="46" fill="none" stroke="#1C2127" stroke-width="14"/>${circles}</svg><div class="donut-center"><b>${eok(total)}</b><span>평가액</span></div></div><div class="hold-list">`;
+    let hh = `<div class="hold-grid"><div class="donut-wrap"><svg viewBox="0 0 124 124" role="img" aria-label="보유 비중 도넛"><circle cx="62" cy="62" r="46" fill="none" stroke="#1C2127" stroke-width="14"/>${circles}</svg><div class="donut-center"><b>${eok(total)}</b><span>평가액</span></div></div><div class="hold-list">`;
     segs.forEach((s) => {
       const w = s.val / total * 100;
       if (s.ticker === 'CASH') {
@@ -1073,14 +1081,14 @@
     });
     hh += '</div></div>';
     $('#holdCard').innerHTML = hh;
-    $('#holdMeta').textContent = PF_NAME[state.portfolio];
+    $('#holdMeta').textContent = 'QQQI · SGOV';
 
     // synced holdings snapshot
     const q = H.portfolios.q9, v = H.portfolios.v8;
     const ql = q.positions.map((p) => `<b>${p.ticker}</b> ${nf(p.shares)}주`).join(' · ');
     const vl = v.positions.map((p) => `<b>${p.ticker}</b> ${nf(p.shares)}`).join(' · ');
-    let sh = `<div class="sync-block"><div class="sync-name">관망안<span>합계 ₩${nf(q.ref_total_krw)}</span></div><div class="sync-lines">${ql}<br>당시 비중 QQQI 45.46% · SGOV 54.54% · ₩/$ ${nf(H.fx_ref, 2)}</div></div>`;
-    sh += `<div class="sync-block"><div class="sync-name">기본형 5종<span>투자 ₩${nf(v.ref_total_krw - v.buffer_krw)}</span></div><div class="sync-lines">${vl}<br>+ 현금 버퍼 ₩${nf(v.buffer_krw)} = ₩${nf(v.ref_total_krw)}</div></div>`;
+    let sh = `<div class="sync-block"><div class="sync-name">지금 보유<span>합계 ₩${nf(q.ref_total_krw)}</span></div><div class="sync-lines">${ql}<br>당시 비중 QQQI 45.46% · SGOV 54.54% · ₩/$ ${nf(H.fx_ref, 2)}</div></div>`;
+    sh += `<div class="sync-block"><div class="sync-name">전환 후 5종<span>투자 ₩${nf(v.ref_total_krw - v.buffer_krw)}</span></div><div class="sync-lines">${vl}<br>+ 현금 버퍼 ₩${nf(v.buffer_krw)} = ₩${nf(v.ref_total_krw)}</div></div>`;
     sh += `<div class="sync-note">${H.as_of.replace(' KST', '')} 기준 · 매매한 뒤에는 주수를 직접 고쳐야 반영됩니다</div>`;
     $('#syncCard').innerHTML = sh;
 
@@ -1295,7 +1303,7 @@
       a += `<div class="card">${barChart(md)}
         <div class="pl-legend"><span><i style="background:#F6465D"></i>최저 ${md.min.month}월 <b>${md.min.text}</b></span><span><i style="background:#F0A020"></i>최고 ${md.max.month}월 <b>${md.max.text}</b></span><span>평균 <b>${md.avg}</b></span></div>
         <div class="pl-note">점선은 월 고정비 ${md.fixed_line}만 · 고정비에 못 미치는 달 <b>${md.short_months}개월</b></div></div>`;
-      a += sec('1년차 실수령', '관망안') + `<div class="card">${lines(P.net_first_year)}</div>`;
+      a += sec('1년차 실수령', '지금 보유') + `<div class="card">${lines(P.net_first_year)}</div>`;
       b += sec('SGOV 금리가 배당에 반영되면') + `<div class="card">${lines(P.sgov_forward)}</div>`;
       b += sec('12월 말 지표', P.indicators.period) + tiles(P.indicators.items);
       b += sec('돈이 흐르는 길') + `<div class="card">${P.flow.steps.map((s, i) => `<div class="chk"><span class="n">${i + 1}</span><div><div class="ct">${s.t}</div><div class="cs">${s.d}</div></div></div>`).join('')}<div class="pl-note">${P.flow.note}</div></div>`;
@@ -1454,11 +1462,7 @@
       const el = e.target.closest('[data-action]');
       if (!el || !state.market) return;
       const act = el.dataset.action;
-      if (act === 'pf') {
-        state.portfolio = el.dataset.pf;
-        renderMarkets();
-        renderPortfolio();
-      } else if (act === 'sym') {
+      if (act === 'sym') {
         setSymbol(el.dataset.sym);
       } else if (act === 'openChart') {
         switchTab('chart');
@@ -1492,10 +1496,10 @@
       } else if (act === 'egg-node') {
         state.eggSel = Number(el.dataset.node);
         updateEgg();
-      } else if (act === 'egg-open') {
-        $('#eggSheet').hidden = false;
-      } else if (act === 'egg-close') {
-        $('#eggSheet').hidden = true;
+      } else if (act === 'goto-egg') {
+        switchTab('signals');
+        const eggCard = $('#eggCard');
+        if (eggCard) eggCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (act === 'reset-amt') {
         state.aAmt = null; state.aShares = null; state.sellPctB = null;
         renderCalcAll();

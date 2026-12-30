@@ -153,7 +153,24 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- markets ---------- */
 .pf-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.pf-row .seg { flex: 1; max-width: 360px; }
+.pf-now {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left;
+  padding: 6px 9px; border-radius: 10px;
+  background: linear-gradient(180deg, #1A2130 0%, #141A26 100%);
+  border: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .035) inset, 0 10px 22px -18px rgba(0, 0, 0, .9);
+  transition: border-color .18s ease, background .18s ease, transform .1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf-now:hover { border-color: #3A4152; }
+.pf-now:active { transform: scale(.99); }
+.pf-tag {
+  flex: none; font-size: 10px; font-weight: 800; letter-spacing: .02em;
+  color: var(--up); background: var(--up-bg); border: 1px solid rgba(0, 192, 135, .32);
+  padding: 3px 7px; border-radius: 6px; white-space: nowrap;
+}
+.pf-now-t { min-width: 0; font-size: 12.5px; font-weight: 800; color: var(--tx-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-now-go { margin-left: auto; flex: none; font-size: 11px; font-weight: 800; color: #7CA5FF; white-space: nowrap; }
 .trig-badge {
   display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
   font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px;
@@ -501,7 +518,7 @@ a { color: inherit; text-decoration: none; }
   .top-nav { display: flex; }
   .bottom-nav { display: none; }
   .wrap { padding: 18px 20px 40px; }
-  .pf-row .seg { max-width: 420px; }
+  .pf-now { flex: 0 1 420px; }
   .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .kpi .v { font-size: 25px; }
   .m-grid { grid-template-columns: 1.15fr .85fr; gap: 14px; align-items: start; }
@@ -669,7 +686,7 @@ body {
 .trig-badge .td { animation: softBlink 2s ease-in-out infinite; }
 @keyframes softBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
-.scen, .sym-chip, .stage, .egg-save, .egg-btn, .link-btn { -webkit-tap-highlight-color: transparent; }
+.scen, .sym-chip, .stage, .link-btn { -webkit-tap-highlight-color: transparent; }
 .scen { transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .1s ease; }
 .scen:hover { border-color: #3A4152; }
 .scen:active { transform: scale(.985); }
@@ -713,8 +730,8 @@ body {
 .egg-blue-flow { fill: none; stroke: #6FB5FF; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 2 10; animation: eggFlowB 2.6s linear infinite; }
 @keyframes eggFlowB { to { stroke-dashoffset: -24; } }
 .egg-red { fill: none; stroke: #F6465D; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 5 6; opacity: .9; }
-.egg-gold { fill: none; stroke: #F0A020; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 3 4; opacity: .95; animation: eggFlowG 3.4s linear infinite; }
-@keyframes eggFlowG { to { stroke-dashoffset: -14; } }
+.egg-gold { fill: none; stroke: #F0A020; stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: 4 5; opacity: .95; animation: eggFlowG 2.8s linear infinite; }
+@keyframes eggFlowG { to { stroke-dashoffset: -18; } }
 
 .egg-node { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .egg-hit { fill: transparent; }
@@ -734,6 +751,12 @@ body {
 .egg-node.t-red .egg-pill { stroke: rgba(246, 70, 93, .45); }
 .egg-node.t-red .egg-pt { fill: #FF9AA7; }
 .egg-node.t-red .egg-dot, .egg-node.t-red .egg-tie { stroke: #F6465D; }
+.egg-node.egg-exc .egg-pill { fill: rgba(240, 160, 32, .10); stroke: rgba(240, 160, 32, .62); stroke-width: 1.2; }
+.egg-node.egg-exc .egg-pt { fill: #F7D08A; }
+.egg-node.egg-exc .exc-t1 { font-size: 10.4px; }
+.egg-node.egg-exc .exc-t2 { font-size: 9.8px; letter-spacing: -.01em; }
+.egg-node.egg-exc .exc-end { font-size: 8.6px; fill: #E9BE74; letter-spacing: -.01em; }
+.egg-node.egg-exc .egg-dot { fill: #FFD37A; stroke: #0B0E11; }
 .egg-node.sel .egg-pill { fill: #1A2234; stroke-width: 1.6; }
 .egg-node.sel .egg-dot { fill: #F2F4F8; }
 .egg-node.cur .egg-pill { fill: #1C2438; }
@@ -754,6 +777,9 @@ body {
 .egg-ddot.t-red { background: var(--down); box-shadow: 0 0 8px rgba(246, 70, 93, .7); }
 .egg-dk { flex: none; font-size: 10.5px; font-weight: 800; color: var(--tx-hi); }
 .egg-dr { font-weight: 700; color: #B9BFCC; overflow: hidden; text-overflow: ellipsis; }
+.egg-detail.long { white-space: normal; align-items: flex-start; }
+.egg-detail.long .egg-dk { padding-top: 1px; }
+.egg-detail.long .egg-dr { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; }
 
 .egg-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; margin-top: 9px; padding: 0 2px; }
 .egg-lg { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: var(--mut); white-space: nowrap; }
@@ -762,15 +788,6 @@ body {
 .egg-lg i.b { background: #2E9BFF; }
 .egg-lg i.r { background: var(--down); }
 .egg-lg i.y { background: var(--amber); }
-.egg-save { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #7CA5FF; padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(41, 98, 255, .32); background: var(--accent-bg); white-space: nowrap; transition: background .18s ease, border-color .18s ease; }
-.egg-save:hover { background: rgba(41, 98, 255, .26); border-color: rgba(41, 98, 255, .5); }
-
-.egg-img { display: block; width: 100%; max-height: 58vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--line-soft); background: #0B0E11; }
-.egg-sheet-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.egg-btn { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--tx-hi); font-size: 12.5px; font-weight: 800; }
-.egg-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.egg-btn:active { transform: scale(.98); }
-.egg-sheet-cap { margin-top: 8px; text-align: center; font-size: 10.5px; font-weight: 600; color: var(--dim); }
 
 @media (max-width: 420px) {
   .principle { grid-template-columns: 1fr; }
