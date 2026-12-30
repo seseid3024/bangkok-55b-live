@@ -125,6 +125,7 @@
     prevVals: {},
     plan: null,
     planTab: 'life',
+    eggSel: null,
     ticks: {},
     ws: { sock: null, on: false, last: 0, retry: 0, timer: null, dirty: false },
   };
@@ -818,19 +819,20 @@
       { lvl: -20, title: '−20%', sell: ['SGOV 1.0억', '18.2%'], buys: [['GPIQ', '5,000만', '9.1%'], ['SPYI', '5,000만', '9.1%']], tag: '' },
       { lvl: -30, title: '−30%', sell: ['SGOV 0.75억', '13.6%'], buys: [['JEPQ', '2,500만', '4.5%'], ['SPYI', '2,500만', '4.5%'], ['SCHD', '2,500만', '4.5%']], tag: '버퍼 0.25억 유지' },
     ];
-    $('#stages').innerHTML = defs.map((d) => {
+    $('#stages').innerHTML = defs.map((d, i) => {
       const hit = dd <= d.lvl;
+      const picked = state.mode === 'A' && state.scenA === i + 1;
       const gap = d.lvl - dd;
       const nowStr = d.buys.map((b) => {
         const e = etfs[b[0]];
         const ddv = e && (e.drawdown_52w_pct != null ? e.drawdown_52w_pct : e.dd_pct);
         return `<b>${b[0]}</b> <b class="${ddv < 0 ? 'down' : 'up'}">${pctStr(ddv, 1)}</b>`;
       }).join(' · ');
-      return `<div class="stage ${hit ? 'hit' : ''}">
-        <div class="st-top"><span class="st-lvl">${d.title}</span><span class="st-hit ${hit ? 'on' : ''}">${hit ? '도달' : '대기'}</span><span class="st-wait">${hit ? '지금 ' + pctStr(dd) : '−' + Math.abs(gap).toFixed(1) + '%p 남음'}</span></div>
+      return `<button type="button" class="stage ${hit ? 'hit' : ''} ${picked ? 'picked' : ''}" data-action="stage-pick" data-scen="${i + 1}" aria-pressed="${picked ? 'true' : 'false'}">
+        <div class="st-top"><span class="st-lvl">${d.title}</span><span class="st-hit ${hit ? 'on' : ''}">${hit ? '도달' : '대기'}</span><span class="st-wait">${hit ? '지금 ' + pctStr(dd) : '−' + Math.abs(gap).toFixed(1) + '%p 남음'}</span><span class="st-go">주문 →</span></div>
         <div class="st-flow"><span class="sellp">${d.sell[0]}</span><span class="token">${d.sell[1]}</span><span class="arrow">→</span>${d.buys.map((b) => `<span class="buyp">${b[0]} ${b[1]}</span><span class="token">${b[2]}</span>`).join('')}${d.tag ? `<span class="token">${d.tag}</span>` : ''}</div>
         <div class="st-now"><span>살 종목의 고점 대비 ·</span> ${nowStr}</div>
-      </div>`;
+      </button>`;
     }).join('');
     $('#trigRule').innerHTML = '기준 · <b>나스닥100 52주 고점 대비 −10% · −20% · −30%</b> <span>내 평단 기준 아님</span>';
   }
@@ -855,7 +857,155 @@
     $('#finalWeights').innerHTML = h;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* 코스톨라니 반달걀 (매매 탭) — 살아 움직이는 SVG 사이클                    */
+  /* ------------------------------------------------------------------ */
+  const EGG = (() => {
+    const cx = 180, cy = 220, ry = 172;
+    const pt = (t) => { const rx = 88 * (1 - 0.28 * Math.cos(t)); return [cx + rx * Math.sin(t), cy - ry * Math.cos(t)]; };
+    const arc = (a, b) => {
+      const n = Math.max(4, Math.ceil(Math.abs(b - a) / 0.16));
+      let d = '';
+      for (let i = 0; i <= n; i++) { const p = pt(a + (b - a) * i / n); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+      return d;
+    };
+    const T1 = 5.0, T2 = 4.35, TR = 1.35;
+    return {
+      node: [pt(0), pt(T1), pt(T2), pt(Math.PI), pt(2.0), pt(1.0)],
+      x: pt(0.62),
+      paths: { shell: arc(0, 2 * Math.PI), s0: arc(2 * Math.PI, T1), s1: arc(T1, T2), s2: arc(T2, Math.PI), blue: arc(Math.PI, TR), red: arc(TR, 0) },
+    };
+  })();
+  const EGG_NODES = [
+    { tone: 'amber', short: '출발', d: '금리 고점 · QQQI 2.5억 + SGOV 3.0억' },
+    { tone: 'green', short: '1단계', d: '−10% · SGOV 1.0억 → SCHD · VOO 각 5,000만' },
+    { tone: 'green', short: '2단계', d: '−20% · SGOV 1.0억 → GPIQ · SPYI 각 5,000만' },
+    { tone: 'green', short: '3단계', d: '−30% · SGOV 0.75억 → JEPQ · SPYI · SCHD 각 2,500만' },
+    { tone: 'blue', short: '회복', d: '잉여 배당 분기 SCHD 65 · VOO 35 · −10%면 당겨 매수' },
+    { tone: 'red', short: '고점', d: 'SGOV 복귀 금지 · 리밸런싱 시 4.64억 → 2.15억' },
+  ];
+
+  function eggSvgHtml() {
+    const N = EGG.node, X = EGG.x, P = EGG.paths, f = (v) => v.toFixed(1);
+    const [n0, n1, n2, n3, n4, n5] = N;
+    const seg = (i, d) => `<g class="egg-seg-g" id="eggSeg${i}"><path class="egg-base" d="${d}"/><path class="egg-core" d="${d}" marker-end="url(#egArrG)"/><path class="egg-flow" d="${d}"/></g>`;
+    return `<svg id="eggSvg" class="egg-svg" viewBox="0 0 360 432" role="img" aria-label="코스톨라니 반달걀 사이클">
+      <defs>
+        <radialGradient id="eggFill" cx="50%" cy="46%" r="64%"><stop offset="0%" stop-color="#172036"/><stop offset="66%" stop-color="#10151F"/><stop offset="100%" stop-color="#0C1018"/></radialGradient>
+        <marker id="egArrG" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00C087"/></marker>
+        <marker id="egArrY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F0A020"/></marker>
+      </defs>
+      <path class="egg-shell" d="${P.shell}" fill="url(#eggFill)"/>
+      ${seg(0, P.s0)}${seg(1, P.s1)}${seg(2, P.s2)}
+      <path class="egg-blue-base" d="${P.blue}"/>
+      <path class="egg-blue-core" d="${P.blue}"/>
+      <path class="egg-blue-flow" d="${P.blue}"/>
+      <path class="egg-red" d="${P.red}"/>
+      <g class="egg-x">
+        <circle cx="${f(X[0])}" cy="${f(X[1])}" r="11" fill="#170B0E" stroke="#F6465D" stroke-width="2"/>
+        <path d="M${f(X[0] - 4.2)} ${f(X[1] - 4.2)}L${f(X[0] + 4.2)} ${f(X[1] + 4.2)}M${f(X[0] + 4.2)} ${f(X[1] - 4.2)}L${f(X[0] - 4.2)} ${f(X[1] + 4.2)}" stroke="#F6465D" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </g>
+      <rect x="120" y="144" width="120" height="70" rx="13" fill="rgba(9,12,18,.8)" stroke="rgba(255,255,255,.09)"/>
+      <text x="180" y="161" text-anchor="middle" font-size="9" font-weight="700" fill="#787B86" letter-spacing="1.2">현재 위치</text>
+      <text id="eggNowDd" x="180" y="184" text-anchor="middle" font-size="14" font-weight="800" fill="#F2F4F8">^NDX —</text>
+      <text id="eggNowStage" x="180" y="202" text-anchor="middle" font-size="10" font-weight="800" fill="#F0A020">—</text>
+      <rect x="112" y="226" width="136" height="40" rx="10" fill="rgba(240,160,32,.07)" stroke="rgba(240,160,32,.42)"/>
+      <text x="180" y="241.5" text-anchor="middle" font-size="9" font-weight="700" fill="#E9BE74">유일한 예외 · 12월</text>
+      <text x="180" y="255.5" text-anchor="middle" font-size="9" font-weight="800" fill="#F7D08A">차익만 SPYI · GPIQ 반반</text>
+      <path class="egg-gold" d="M 150 292 Q 180 312 210 292" marker-start="url(#egArrY)" marker-end="url(#egArrY)"/>
+      <text x="180" y="332" text-anchor="middle" font-size="12" font-weight="800" fill="#F2F4F8">원금 매도 0원</text>
+      <text x="180" y="346" text-anchor="middle" font-size="8.8" font-weight="600" fill="#787B86">평생 배당 · 보유 구조</text>
+      <g class="egg-node t-amber" data-action="egg-node" data-node="0" tabindex="0" role="button" aria-label="출발">
+        <rect class="egg-hit" x="80" y="4" width="200" height="28" rx="14"/>
+        <circle class="egg-hit" cx="${f(n0[0])}" cy="${f(n0[1])}" r="22"/>
+        <rect class="egg-pill" x="82" y="6" width="196" height="24" rx="12"/>
+        <text class="egg-pt" x="180" y="21.8" text-anchor="middle">출발 · QQQI 2.5 + SGOV 3.0</text>
+        <circle class="egg-dot" cx="${f(n0[0])}" cy="${f(n0[1])}" r="5.5"/>
+      </g>
+      <g class="egg-node t-green" data-action="egg-node" data-node="1" tabindex="0" role="button" aria-label="1단계 −10%">
+        <rect class="egg-hit" x="0" y="157" width="80" height="28" rx="14"/>
+        <circle class="egg-hit" cx="${f(n1[0])}" cy="${f(n1[1])}" r="22"/>
+        <line class="egg-tie" x1="78" y1="${f(n1[1])}" x2="${f(n1[0] - 6)}" y2="${f(n1[1])}"/>
+        <rect class="egg-pill" x="2" y="160" width="76" height="22" rx="11"/>
+        <text class="egg-pt" x="40" y="175.2" text-anchor="middle">1단계 −10%</text>
+        <circle class="egg-dot" cx="${f(n1[0])}" cy="${f(n1[1])}" r="6"/>
+      </g>
+      <g class="egg-node t-green" data-action="egg-node" data-node="2" tabindex="0" role="button" aria-label="2단계 −20%">
+        <rect class="egg-hit" x="0" y="267" width="80" height="28" rx="14"/>
+        <circle class="egg-hit" cx="${f(n2[0])}" cy="${f(n2[1])}" r="22"/>
+        <rect class="egg-pill" x="2" y="270" width="76" height="22" rx="11"/>
+        <text class="egg-pt" x="40" y="285.2" text-anchor="middle">2단계 −20%</text>
+        <circle class="egg-dot" cx="${f(n2[0])}" cy="${f(n2[1])}" r="6"/>
+      </g>
+      <g class="egg-node t-green" data-action="egg-node" data-node="3" tabindex="0" role="button" aria-label="3단계 −30%">
+        <circle class="egg-hit" cx="${f(n3[0])}" cy="${f(n3[1])}" r="20"/>
+        <rect class="egg-hit" x="108" y="398" width="144" height="32" rx="16"/>
+        <rect class="egg-pill" x="112" y="402" width="136" height="24" rx="12"/>
+        <text class="egg-pt" x="180" y="418" text-anchor="middle">3단계 · −30% 완성</text>
+        <circle class="egg-dot" cx="${f(n3[0])}" cy="${f(n3[1])}" r="6.5"/>
+      </g>
+      <g class="egg-node t-blue" data-action="egg-node" data-node="4" tabindex="0" role="button" aria-label="회복 · 상승장">
+        <rect class="egg-hit" x="274" y="276" width="84" height="32" rx="16"/>
+        <circle class="egg-hit" cx="${f(n4[0])}" cy="${f(n4[1])}" r="20"/>
+        <rect class="egg-pill" x="278" y="280" width="78" height="23" rx="11.5"/>
+        <text class="egg-pt" x="317" y="295.5" text-anchor="middle">회복 · 상승장</text>
+        <circle class="egg-dot" cx="${f(n4[0])}" cy="${f(n4[1])}" r="6"/>
+      </g>
+      <g class="egg-node t-red" data-action="egg-node" data-node="5" tabindex="0" role="button" aria-label="고점 · 복귀 금지">
+        <rect class="egg-hit" x="247" y="111" width="100" height="32" rx="16"/>
+        <circle class="egg-hit" cx="${f(n5[0])}" cy="${f(n5[1])}" r="20"/>
+        <rect class="egg-pill" x="251" y="115" width="96" height="23" rx="11.5"/>
+        <text class="egg-pt" x="299" y="130.5" text-anchor="middle">고점 · 복귀 금지</text>
+        <circle class="egg-dot" cx="${f(n5[0])}" cy="${f(n5[1])}" r="6"/>
+      </g>
+      <g id="eggBeacon" class="egg-beacon" style="transform:translate(${f(n0[0])}px, ${f(n0[1])}px)">
+        <circle class="egg-halo" r="13"/>
+        <circle class="egg-ping" r="6"/>
+        <circle class="egg-ping p2" r="6"/>
+        <circle class="egg-bdot" r="4.2"/>
+      </g>
+    </svg>`;
+  }
+
+  function updateEgg() {
+    if (!state.market || !$('#eggSvg')) return;
+    const t = triggerInfo();
+    const badge = triggerBadge();
+    const p = EGG.node[t.stage];
+    const be = $('#eggBeacon');
+    if (be) be.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
+    const ddEl = $('#eggNowDd');
+    if (ddEl) ddEl.textContent = '^NDX ' + pctStr(t.dd);
+    const stEl = $('#eggNowStage');
+    if (stEl) {
+      stEl.textContent = badge.text;
+      stEl.setAttribute('fill', badge.cls === 'amber' ? '#F0A020' : badge.cls === 'red' ? '#F6465D' : badge.cls === 'blue' ? '#7CA5FF' : '#787B86');
+    }
+    $$('#eggSvg .egg-node').forEach((g) => {
+      const id = Number(g.dataset.node);
+      g.classList.toggle('cur', id === t.stage);
+      g.classList.toggle('sel', state.eggSel != null && id === state.eggSel);
+    });
+    [0, 1, 2].forEach((i) => { const g = $('#eggSeg' + i); if (g) g.classList.toggle('dim', t.stage < i + 1); });
+    const pick = state.eggSel != null ? state.eggSel : t.stage;
+    const sel = EGG_NODES[pick] || EGG_NODES[0];
+    const dEl = $('#eggDetail');
+    if (dEl) {
+      const html = `<i class="egg-ddot t-${sel.tone}"></i><span class="egg-dk">${sel.short}${pick === t.stage ? ' · 지금' : ''}</span><span class="egg-dr">${sel.d}</span>`;
+      if (dEl._html !== html) { dEl.innerHTML = html; dEl._html = html; }
+    }
+    const em = $('#eggMeta');
+    if (em) em.textContent = `^NDX ${pctStr(t.dd)} · ${EGG_NODES[t.stage].short}`;
+  }
+  function renderEgg() {
+    if (!state.market) return;
+    const wrap = $('#eggSvgWrap');
+    if (wrap && !$('#eggSvg')) wrap.innerHTML = eggSvgHtml();
+    updateEgg();
+  }
+
   function renderSignals() {
+    renderEgg();
     renderCalcTop();
     renderCalcBody();
     renderCalcInputs();
@@ -1069,6 +1219,7 @@
       const typing = ae && ae.tagName === 'INPUT';
       renderCalcBody();
       renderStages();
+      updateEgg();
       $('#calcMeta').textContent = state.ws.on ? '실시간 시세' : `${fmtKstTime(state.market.updated_at)} 시세`;
       $('#ladderMeta').textContent = `나스닥100 ${pctStr(state.market.indices.NDX.dd_pct)}`;
       if (!typing) { renderCalcTop(); renderRateRule(); }
@@ -1317,11 +1468,34 @@
         state.aAmt = null; state.aShares = null; state.sellPctB = null;
         renderCalcAll();
         renderPlaybook();
+        renderStages();
       } else if (act === 'scen') {
         const id = Number(el.dataset.scen);
         if (state.mode === 'A') state.scenA = id; else state.scenB = id;
         state.aAmt = null; state.aShares = null; state.sellPctB = null;
         renderCalcAll();
+        renderStages();
+      } else if (act === 'stage-pick') {
+        const id = Number(el.dataset.scen);
+        state.mode = 'A'; state.scenA = id;
+        state.aAmt = null; state.aShares = null; state.sellPctB = null;
+        state.eggSel = id;
+        renderCalcAll();
+        renderPlaybook();
+        renderStages();
+        updateEgg();
+        const card = $('#calcCard');
+        if (card) {
+          card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse');
+          if (window.innerWidth < 900) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } else if (act === 'egg-node') {
+        state.eggSel = Number(el.dataset.node);
+        updateEgg();
+      } else if (act === 'egg-open') {
+        $('#eggSheet').hidden = false;
+      } else if (act === 'egg-close') {
+        $('#eggSheet').hidden = true;
       } else if (act === 'reset-amt') {
         state.aAmt = null; state.aShares = null; state.sellPctB = null;
         renderCalcAll();
@@ -1346,6 +1520,15 @@
       } else if (act === 'ios-close') {
         $('#iosSheet').hidden = true;
       }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const n = e.target && e.target.closest ? e.target.closest('.egg-node') : null;
+      if (!n || !state.market) return;
+      e.preventDefault();
+      state.eggSel = Number(n.dataset.node);
+      updateEgg();
     });
 
     document.addEventListener('input', (e) => {

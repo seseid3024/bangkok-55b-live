@@ -6,21 +6,21 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0E11">
 <title>온새미로</title>
-<link rel="icon" href="./assets/icon.png?v=15">
-<link rel="manifest" href="./manifest.webmanifest?v=15">
-<link rel="apple-touch-icon" href="./assets/icon-180.png?v=15">
+<link rel="icon" href="./assets/icon.png?v=17">
+<link rel="manifest" href="./manifest.webmanifest?v=17">
+<link rel="apple-touch-icon" href="./assets/icon-180.png?v=17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="온새미로">
-<link rel="stylesheet" href="./assets/style.css?v=15">
+<link rel="stylesheet" href="./assets/style.css?v=17">
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <img class="brand-icon" src="./assets/icon.png?v=15" alt="">
+      <img class="brand-icon" src="./assets/icon.png?v=17" alt="">
       <span class="brand-name">온새미로</span>
     </div>
     <nav class="top-nav" id="topNav">
@@ -84,6 +84,18 @@
   <section class="panel" id="panel-signals">
     <div class="sig-grid">
       <div class="sig-col">
+        <div class="sec"><b>코스톨라니 반달걀</b><span class="meta" id="eggMeta"></span></div>
+        <div class="card egg-card" id="eggCard">
+          <div class="egg-svg-wrap" id="eggSvgWrap"></div>
+          <div class="egg-detail" id="eggDetail" aria-live="polite"></div>
+          <div class="egg-foot">
+            <span class="egg-lg"><i class="g"></i>매수</span>
+            <span class="egg-lg"><i class="b"></i>보유</span>
+            <span class="egg-lg"><i class="r"></i>복귀 금지</span>
+            <span class="egg-lg"><i class="y"></i>12월 예외</span>
+            <button type="button" class="egg-save" data-action="egg-open">그림 보기</button>
+          </div>
+        </div>
         <div class="sec"><b>주문 계산</b><span class="meta" id="calcMeta"></span></div>
         <div class="calc-card" id="calcCard">
           <div id="calcTop"></div>
@@ -178,6 +190,18 @@
   </div>
 </div>
 
-<script src="./assets/app.js?v=15"></script>
+<div class="sheet-back" id="eggSheet" hidden>
+  <div class="sheet egg-sheet" role="dialog" aria-label="코스톨라니 반달걀 그림">
+    <div class="sheet-head"><b>반달걀 그림</b><button type="button" class="sheet-x" data-action="egg-close" aria-label="닫기">✕</button></div>
+    <img class="egg-img" src="./assets/kostolany-egg.png?v=17" alt="코스톨라니 반달걀 모형" loading="lazy">
+    <div class="egg-sheet-act">
+      <a class="egg-btn primary" href="./assets/kostolany-egg.png?v=17" download="온새미로_반달걀.png">PNG 저장</a>
+      <a class="egg-btn" href="./assets/kostolany-egg.png?v=17" target="_blank" rel="noopener">원본 열기</a>
+    </div>
+    <div class="egg-sheet-cap">1080×1620 · 고화질 PNG</div>
+  </div>
+</div>
+
+<script src="./assets/app.js?v=17"></script>
 </body>
 </html>

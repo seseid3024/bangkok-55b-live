@@ -1,7 +1,7 @@
 /* 온새미로 — 홈 화면 앱용 저장본 관리.
    화면 파일은 저장본을 먼저 쓰고(주소의 ?v= 가 바뀌면 새로 받음), 시세·계획 자료와 첫 화면은 통신을 먼저 쓴다. */
-const CACHE = 'hd-bkk-v15';
-const SHELL = ['./', './index.html', './assets/style.css?v=15', './assets/app.js?v=15', './assets/icon.png?v=15', './assets/icon-192.png?v=15', './manifest.webmanifest?v=15'];
+const CACHE = 'hd-bkk-v17';
+const SHELL = ['./', './index.html', './assets/style.css?v=17', './assets/app.js?v=17', './assets/icon.png?v=17', './assets/icon-192.png?v=17', './manifest.webmanifest?v=17', './assets/kostolany-egg.png?v=17'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
