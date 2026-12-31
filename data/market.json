@@ -1,6 +1,6 @@
 {
- "updated_at": "2027-01-01T07:28:51+09:00",
- "updated_ts": 1798756131,
+ "updated_at": "2027-01-01T08:28:17+09:00",
+ "updated_ts": 1798759697,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1331.0,
+  "price": 1330.31,
   "prev_close": 1330.55,
-  "chg_pct": 0.03,
+  "chg_pct": -0.02,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -38,9 +38,9 @@
    1333.25,
    1337.14,
    1330.55,
-   1331.0
+   1330.31
   ],
-  "asof": "2027-01-01T07:19:14+09:00"
+  "asof": "2027-01-01T08:18:56+09:00"
  },
  "fx_thb": {
   "symbol": "USD/THB",
@@ -74,7 +74,7 @@
    33.99,
    34.09
   ],
-  "asof": "2027-01-01T07:28:41+09:00",
+  "asof": "2027-01-01T08:18:56+09:00",
   "source": "Yahoo Finance"
  },
  "indices": {
