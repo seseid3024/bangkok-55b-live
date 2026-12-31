@@ -6,29 +6,27 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0E11">
 <title>온새미로</title>
-<link rel="icon" href="./assets/icon.png?v=28">
-<link rel="manifest" href="./manifest.webmanifest?v=28">
-<link rel="apple-touch-icon" href="./assets/icon-180.png?v=28">
+<link rel="icon" href="./assets/icon.png?v=29">
+<link rel="manifest" href="./manifest.webmanifest?v=29">
+<link rel="apple-touch-icon" href="./assets/icon-180.png?v=29">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="온새미로">
-<link rel="stylesheet" href="./assets/style.css?v=28">
+<link rel="stylesheet" href="./assets/style.css?v=29">
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <img class="brand-icon" src="./assets/icon.png?v=28" alt="">
+      <img class="brand-icon" src="./assets/icon.png?v=29" alt="">
       <span class="brand-name">온새미로</span>
     </div>
     <nav class="top-nav" id="topNav">
       <button data-tab="markets" class="on">시세</button>
-      <button data-tab="chart">차트</button>
       <button data-tab="signals">매매</button>
       <button data-tab="portfolio">자산</button>
-      <button data-tab="plan">은퇴</button>
     </nav>
     <div class="top-status" id="topStatus"></div>
     <button class="refresh-btn" id="alertBtn" type="button" aria-label="알림 설정" title="알림 설정" hidden>
@@ -64,14 +62,6 @@
 
   <!-- 시세 -->
   <section class="panel on" id="panel-markets">
-    <div class="pf-row">
-      <button type="button" class="pf-now" id="pfNow" data-action="goto-egg" aria-label="현재 보유 · 반달걀 위치 보기">
-        <span class="pf-tag">현재 보유</span>
-        <span class="pf-now-t" id="pfNowText">반달걀</span>
-        <span class="pf-now-go">매매 →</span>
-      </button>
-      <span class="trig-badge" id="trigBadge"></span>
-    </div>
     <div class="sec"><b>금리</b><span class="meta" id="ratesMeta"></span></div>
     <div class="card"><div class="rates-grid" id="ratesGrid"></div></div>
     <div class="sec"><b>시세</b><span class="meta">누르면 차트</span></div>
@@ -80,6 +70,7 @@
 
   <!-- 차트 -->
   <section class="panel" id="panel-chart">
+    <button type="button" class="chart-back" data-tab="markets" aria-label="시세로 돌아가기">← 시세</button>
     <div class="sym-bar" id="symBar"></div>
     <div id="quoteHead"></div>
     <div class="tv-chart" id="tvChart"></div>
@@ -121,6 +112,7 @@
 
   <!-- 자산 -->
   <section class="panel" id="panel-portfolio">
+    <div class="kpi-row" id="assetKpi"></div>
     <div class="sec"><b>보유 현황</b><span class="meta" id="holdMeta"></span></div>
     <div class="p-grid">
       <div class="p-col">
@@ -128,15 +120,11 @@
       </div>
       <div class="p-col">
         <div class="card" id="v8Card"></div>
-        <div class="sec"><b>챙길 일</b></div>
-        <div class="card" id="checkCard"></div>
       </div>
     </div>
-  </section>
-
-  <!-- 은퇴 -->
-  <section class="panel" id="panel-plan">
     <div id="planBody"></div>
+    <div class="sec"><b>챙길 일</b></div>
+    <div class="card" id="checkCard"></div>
   </section>
 
   <div class="foot" id="foot"></div>
@@ -147,10 +135,6 @@
     <svg viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M9 19V5"/><path d="M14 19v-7"/><path d="M19 19V8"/></svg>
     <span>시세</span>
   </button>
-  <button class="bnav-btn" data-tab="chart">
-    <svg viewBox="0 0 24 24"><path d="M7 4v3"/><path d="M7 15v5"/><rect x="5" y="7" width="4" height="8" rx="1"/><path d="M17 4v5"/><path d="M17 17v3"/><rect x="15" y="9" width="4" height="8" rx="1"/></svg>
-    <span>차트</span>
-  </button>
   <button class="bnav-btn" data-tab="signals">
     <svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>
     <span>매매</span>
@@ -158,10 +142,6 @@
   <button class="bnav-btn" data-tab="portfolio">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>
     <span>자산</span>
-  </button>
-  <button class="bnav-btn" data-tab="plan">
-    <svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/></svg>
-    <span>은퇴</span>
   </button>
 </nav>
 
@@ -179,6 +159,6 @@
   </div>
 </div>
 
-<script src="./assets/app.js?v=28"></script>
+<script src="./assets/app.js?v=29"></script>
 </body>
 </html>
