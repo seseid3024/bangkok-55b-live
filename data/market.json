@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-31T22:28:31+09:00",
- "updated_ts": 1798723711,
+ "updated_at": "2026-12-31T23:28:36+09:00",
+ "updated_ts": 1798727316,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1329.62,
+  "price": 1328.45,
   "prev_close": 1330.55,
-  "chg_pct": -0.07,
+  "chg_pct": -0.16,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -38,15 +38,15 @@
    1333.25,
    1337.14,
    1330.55,
-   1329.62
+   1328.45
   ],
-  "asof": "2026-12-31T22:28:23+09:00"
+  "asof": "2026-12-31T23:28:32+09:00"
  },
  "fx_thb": {
   "symbol": "USD/THB",
-  "price": 34.03,
+  "price": 34.02,
   "prev_close": 33.99,
-  "chg_pct": 0.12,
+  "chg_pct": 0.09,
   "high52": 34.28,
   "low52": 30.82,
   "spark": [
@@ -72,9 +72,9 @@
    33.9,
    34.02,
    33.99,
-   34.03
+   34.02
   ],
-  "asof": "2026-12-31T22:28:17+09:00",
+  "asof": "2026-12-31T23:28:32+09:00",
   "source": "Yahoo Finance"
  },
  "indices": {
@@ -597,13 +597,13 @@
  "rates": {
   "fed_effr": {
    "value": 4.14,
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "NY Fed"
   },
   "fed_target": {
    "low": 4.0,
    "high": 4.25,
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "NY Fed"
   },
   "us3m": {
@@ -632,7 +632,7 @@
    "source": "Yahoo"
   },
   "tnx": {
-   "value": 5.06,
+   "value": 5.15,
    "date": "2026-12-31",
    "source": "Yahoo"
   },
