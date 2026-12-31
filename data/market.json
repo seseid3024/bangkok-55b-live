@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-31T18:28:23+09:00",
- "updated_ts": 1798709303,
+ "updated_at": "2026-12-31T19:28:30+09:00",
+ "updated_ts": 1798712910,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1330.9,
+  "price": 1331.98,
   "prev_close": 1330.55,
-  "chg_pct": 0.03,
+  "chg_pct": 0.11,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -38,15 +38,15 @@
    1333.25,
    1337.14,
    1330.55,
-   1330.9
+   1331.98
   ],
-  "asof": "2026-12-31T18:28:14+09:00"
+  "asof": "2026-12-31T19:28:27+09:00"
  },
  "fx_thb": {
   "symbol": "USD/THB",
-  "price": 34.12,
+  "price": 34.14,
   "prev_close": 33.99,
-  "chg_pct": 0.38,
+  "chg_pct": 0.44,
   "high52": 34.28,
   "low52": 30.82,
   "spark": [
@@ -72,9 +72,9 @@
    33.9,
    34.02,
    33.99,
-   34.12
+   34.14
   ],
-  "asof": "2026-12-31T18:28:17+09:00",
+  "asof": "2026-12-31T19:28:30+09:00",
   "source": "Yahoo Finance"
  },
  "indices": {
@@ -590,7 +590,9 @@
   "GPIQ": "NASDAQ:GPIQ",
   "SPYI": "CBOE:SPYI",
   "SCHD": "AMEX:SCHD",
-  "VOO": "AMEX:VOO"
+  "VOO": "AMEX:VOO",
+  "USDKRW": "FX_IDC:USDKRW",
+  "USDTHB": "FX_IDC:USDTHB"
  },
  "rates": {
   "fed_effr": {
