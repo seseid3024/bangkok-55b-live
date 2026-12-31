@@ -55,12 +55,12 @@
     USDKRW: 'FX_IDC:USDKRW', USDTHB: 'FX_IDC:USDTHB',
   };
   const FX_META = {
-    USDKRW: { field: 'fx', name: '원/달러', sub: 'USD/KRW 환율 · TradingView FX_IDC', unit: '원' },
-    USDTHB: { field: 'fx_thb', name: '달러/바트', sub: 'USD/THB 환율 · TradingView FX_IDC', unit: '฿' },
+    USDKRW: { field: 'fx', name: '원/달러', sub: 'USD/KRW 환율', unit: '원' },
+    USDTHB: { field: 'fx_thb', name: '달러/바트', sub: 'USD/THB 환율', unit: '฿' },
   };
   const INDEX_SUB = {
-    NDX: 'OANDA CFD · 52주 고점 대비 낙폭',
-    SPX: 'OANDA CFD · 52주 고점 대비 낙폭',
+    NDX: '지수 · 52주 고점 대비 낙폭',
+    SPX: '지수 · 52주 고점 대비 낙폭',
   };
   const SYMBOL_ORDER = ['NDX', 'USDKRW', 'USDTHB', 'QQQI', 'SGOV', 'JEPQ', 'GPIQ', 'SPYI', 'SCHD', 'VOO'];
   const SYM_LABEL = { USDKRW: 'USD/KRW', USDTHB: 'USD/THB' };
@@ -105,7 +105,7 @@
     ['DTV 잔고 2,500만', '토스뱅크 기본 통장 3개월 유지 · 나눠모으기 X · 승인 전 출금 금지'],
     ['태국 P.N.D. 90', '연 180일+ 거주 · 다음 해 1~3월 신고 (연 139만)'],
     ['국내보험 14.5만/월', '삼성생명 6.15만 + 흥국화재 8.38만 · 2035.07 완납 후 0원'],
-    ['잉여 배당 분기 1회 SCHD 65 · VOO 35', '3·6·9·12월 매수 · 분기 중 ^NDX −10% 시 당겨 매수'],
+    ['잉여 배당 분기 1회 SCHD 65 · VOO 35', '3·6·9·12월 매수 · 분기 중 나스닥100 −10% 시 당겨 매수'],
   ];
 
   /* ------------------------------------------------------------------ */
@@ -403,8 +403,8 @@
     const stale = !!M.stale || ageMin > 150;
     const live = state.ws.on;
     $('#topStatus').innerHTML =
-      `<span class="live-pill ${live ? 'ws' : ''}" title="시세 실시간 연결"><i class="${live ? 'blink' : 'dot stale'}"></i>${live ? '실시간' : '연결 중'}</span>` +
-      `<span class="live-pill" title="시세 파일을 마지막으로 받은 시각"><i class="dot ${stale ? 'stale' : ''}"></i>${fmtKstTime(M.updated_at)}</span>` +
+      `<span class="live-pill ${live ? 'ws' : ''}" title="실시간 시세"><i class="${live ? 'blink' : 'dot stale'}"></i>${live ? '실시간' : '연결 중'}</span>` +
+      `<span class="live-pill" title="마지막 시세 시각"><i class="dot ${stale ? 'stale' : ''}"></i>${fmtKstTime(M.updated_at)}</span>` +
       (stale ? '<span class="stale-chip">지연</span>' : '');
   }
 
@@ -593,7 +593,7 @@
       const hv = state.holdings.portfolios.v8.positions.find((x) => x.ticker === sym);
       const holdShares = hq ? hq.shares : hv ? hv.shares : 0;
       qh = `<div class="quote-head">
-        <div class="quote-l"><div class="quote-name">${e.long_name || e.name}</div><div class="quote-sub">${e.tv} · ${e.exchange}</div></div>
+        <div class="quote-l"><div class="quote-name">${e.long_name || e.name}</div><div class="quote-sub">${e.exchange === 'NasdaqGM' ? 'NASDAQ' : e.exchange} 상장 ETF</div></div>
         <div class="quote-r"><div class="quote-px" data-f="quote-px">$${nf(e.price, 2)}</div><div class="quote-chg ${cls(e.chg_pct)}" data-f="quote-chg">${signNum(chgAbs, 2)} (${sgnPct(e.chg_pct)})</div><div class="badge-row"><span class="ddtag ${ddv < 0 ? 'down' : 'up'}" data-f="quote-dd">고점 ${pctStr(ddv, 1)}</span>${holdShares ? `<span class="ddtag">보유 ${nf(holdShares)}주</span>` : ''}</div></div>
       </div>`;
       const rng = e.pos_52w_pct != null ? e.pos_52w_pct : rangePos(e.price, e.low52, e.high52);
@@ -713,9 +713,9 @@
     const live = { FX: M.fx.price };
     Object.keys(M.etfs).forEach((tk) => { live[tk] = M.etfs[tk].price; });
     const nOv = Object.keys(state.overrides).length;
-    let h = `<div class="calc-tools"><button class="link-btn ${state.manualOpen ? '' : 'mut'}" data-action="manual">${state.manualOpen ? '▾' : '▸'} 호가 직접 입력 (증권사 실제 시세 덮어쓰기)</button><span class="sp"></span>${nOv ? `<span class="dim" style="font-size:10.5px;font-weight:700">${nOv}개 덮어씀</span>` : ''}<button class="link-btn mut" data-action="reset-px" ${nOv ? '' : 'style="visibility:hidden"'}>초기화</button></div>`;
+    let h = `<div class="calc-tools"><button class="link-btn ${state.manualOpen ? '' : 'mut'}" data-action="manual">${state.manualOpen ? '▾' : '▸'} 호가 직접 입력 (증권사 시세로 바꾸기)</button><span class="sp"></span>${nOv ? `<span class="dim" style="font-size:10.5px;font-weight:700">${nOv}개 바꿈</span>` : ''}<button class="link-btn mut" data-action="reset-px" ${nOv ? '' : 'style="visibility:hidden"'}>초기화</button></div>`;
     h += `<div class="manual ${state.manualOpen ? 'open' : ''}">`;
-    h += `<div class="manual-note">주문 직전 증권사 호가를 넣으면 그 가격으로 주수를 다시 계산합니다. 비워두면 실시간 스냅샷(${fmtKstTime(M.updated_at)} KST 갱신) 사용.</div>`;
+    h += `<div class="manual-note">주문 직전 증권사 호가를 넣으면 그 가격으로 주수를 다시 계산합니다. 비워두면 최근 시세(${fmtKstTime(M.updated_at)} 기준)로 계산합니다.</div>`;
     h += '<div class="manual-grid">';
     keys.forEach((k) => {
       const ov = state.overrides[k];
@@ -746,7 +746,7 @@
       }).join(' · ');
       return `<button type="button" class="stage ${hit ? 'hit' : ''} ${picked ? 'picked' : ''}" data-action="stage-pick" data-scen="${i + 1}" aria-pressed="${picked ? 'true' : 'false'}">
         <div class="st-top"><span class="st-lvl">${d.title}</span><span class="st-hit ${hit ? 'on' : ''}">${hit ? '도달' : '대기'}</span><span class="st-wait">${hit ? '지금 ' + pctStr(dd) : '−' + Math.abs(gap).toFixed(1) + '%p 남음'}</span><span class="st-go">주문 →</span></div>
-        <div class="st-flow"><span class="sellp">${d.sell[0]}</span><span class="token">${d.sell[1]}</span><span class="arrow">→</span>${d.buys.map((b) => `<span class="buyp">${b[0]} ${b[1]}</span><span class="token">${b[2]}</span>`).join('')}${d.tag ? `<span class="token">${d.tag}</span>` : ''}</div>
+        <div class="st-flow"><span class="st-leg"><span class="sellp">${d.sell[0]}</span><span class="token">${d.sell[1]}</span></span><span class="arrow">→</span>${d.buys.map((b) => `<span class="st-leg"><span class="buyp">${b[0]} ${b[1]}</span><span class="token">${b[2]}</span></span>`).join('')}${d.tag ? `<span class="token st-tag">${d.tag}</span>` : ''}</div>
         <div class="st-now"><span>살 종목의 고점 대비 ·</span> ${nowStr}</div>
       </button>`;
     }).join('');
@@ -757,8 +757,8 @@
     const picked4 = state.mode === 'A' && state.scenA === 4;
     const w8 = [['JEPQ', 0.20], ['GPIQ', 0.20], ['SPYI', 0.30], ['SCHD', 0.20], ['VOO', 0.10]];
     h += `<button type="button" class="stage rate-stage ${ready ? 'hit' : ''} ${picked4 ? 'picked' : ''}" data-action="stage-pick" data-scen="4" aria-pressed="${picked4 ? 'true' : 'false'}">
-      <div class="st-top"><span class="st-lvl">금리 3.5% 이하</span><span class="st-hit ${ready ? 'on' : ''}">${ready ? '발동' : '대기'}</span><span class="st-wait">Fed ${ft.low.toFixed(2)}~${ft.high.toFixed(2)}%${ready ? '' : ' · ' + (ft.high - RATE_FLOOR).toFixed(2) + '%p 남음'}</span><span class="st-go">주문 →</span></div>
-      <div class="st-flow"><span class="sellp">SGOV 2.75억</span><span class="arrow">→</span><span class="buyp">기본형 5종</span><span class="token">버퍼 0.25억</span></div>
+      <div class="st-top"><span class="st-lvl">금리 3.5% 이하</span><span class="st-hit ${ready ? 'on' : ''}">${ready ? '발동' : '대기'}</span><span class="st-go">주문 →</span><span class="st-wait">Fed ${ft.low.toFixed(2)}~${ft.high.toFixed(2)}%${ready ? '' : ' · ' + (ft.high - RATE_FLOOR).toFixed(2) + '%p 남음'}</span></div>
+      <div class="st-flow"><span class="sellp">SGOV 2.75억</span><span class="arrow">→</span><span class="st-leg"><span class="buyp">기본형 5종</span><span class="token">버퍼 0.25억</span></span></div>
       <div class="wbar">${w8.map(([tk, x]) => `<div style="width:${(x * 100).toFixed(0)}%;background:${COLORS[tk]}">${tk}</div>`).join('')}</div>
       <div class="wleg">${w8.map(([tk, x]) => `<span><i style="background:${COLORS[tk]}"></i>${tk}<b>${Math.round(x * 100)}%</b></span>`).join('')}</div>
     </button>`;
@@ -771,7 +771,7 @@
     const qqqiShares = H.portfolios.q9.positions.find((x) => x.ticker === 'QQQI').shares;
     const common = [
       '<b>일드맥스(YieldMax: MSTY · NVDY · CONY · TSLY · YMAX) 절대 금지</b> · 패닉셀 금지',
-      '잉여 배당 → <b>3·6·9·12월</b> 분기 1회 <b>SCHD 65 · VOO 35</b> (분기 중 ^NDX −10%면 당겨 매수)',
+      '잉여 배당 → <b>3·6·9·12월</b> 분기 1회 <b>SCHD 65 · VOO 35</b> (분기 중 나스닥100 −10%면 당겨 매수)',
       '12월 예외 — 부족분만 <b>SCHD·VOO 차익 → SPYI·GPIQ</b> 반반 (연 250만 양도세 공제 내 · 50만 미만 패스)',
       '전제: 휴직 없이 퇴사 · 뇌동매매 금지 · 원금 매도 0원',
     ];
@@ -816,9 +816,9 @@
   })();
   const EGG_NODES = [
     { tone: 'amber', short: '출발', d: '금리 고점 · QQQI 2.5억 + SGOV 3.0억' },
-    { tone: 'green', short: '1단계', d: '−10% · SGOV 1.0억 → SCHD · VOO 각 5,000만' },
-    { tone: 'green', short: '2단계', d: '−20% · SGOV 1.0억 → GPIQ · SPYI 각 5,000만' },
-    { tone: 'green', short: '3단계', d: '−30% · SGOV 0.75억 → JEPQ · SPYI · SCHD 각 2,500만' },
+    { tone: 'green', short: '1단계', d: '−10% · SGOV 1.0억 → SCHD · VOO 각\u00A05,000만' },
+    { tone: 'green', short: '2단계', d: '−20% · SGOV 1.0억 → GPIQ · SPYI 각\u00A05,000만' },
+    { tone: 'green', short: '3단계', d: '−30% · SGOV 0.75억 → JEPQ · SPYI · SCHD 각\u00A02,500만' },
     { tone: 'blue', short: '회복', d: '잉여 배당 분기 SCHD 65 · VOO 35 · −10%면 당겨 매수' },
     { tone: 'red', short: '고점', d: 'SGOV 복귀 금지 · 해마다 리밸런싱 금지' },
     { tone: 'amber', short: '12월 예외', long: true, d: '1년 1회(12월) 부족할 때만 · SCHD·VOO 차익 → SPYI·GPIQ 반반 (50만 미만 패스)' },
@@ -864,7 +864,7 @@
       <rect id="eggNowBox" class="egg-nowbox" x="116" y="134" width="128" height="86" rx="14" fill="rgba(9,12,18,.8)"/>
       <rect id="eggNowSweep" class="egg-nowsweep" x="116" y="134" width="128" height="86" rx="14" pathLength="100" fill="none"/>
       <text x="180" y="150.5" text-anchor="middle" font-size="9" font-weight="700" fill="#E8BE6A" letter-spacing="1.2">현재 위치</text>
-      <text id="eggNowDd" x="180" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#F2F4F8">^NDX —</text>
+      <text id="eggNowDd" x="180" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#F2F4F8">나스닥100 —</text>
       <text id="eggNowStage" x="180" y="189" text-anchor="middle" font-size="10" font-weight="800" fill="#F0A020">—</text>
       <text id="eggNowSub" x="180" y="207" text-anchor="middle" font-size="8.6" font-weight="700" fill="#9AA3B2">—</text>
       <g id="eggRateLane" class="egg-rate-lane" aria-hidden="true">
@@ -1118,6 +1118,33 @@
     svg.style.setProperty('--egg-b-deep', b[2]);
   }
 
+  // SVG 글자 한 줄 — 글꼴이 커져 상자 폭을 넘으면 글자 폭을 눌러 상자 안에 맞춘다
+  function fitSvgText(el, maxLen) {
+    if (!el) return;
+    el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust');
+    try {
+      const w = el.getComputedTextLength();
+      if (w > maxLen) { el.setAttribute('textLength', String(maxLen)); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    } catch (e) { /* SVG 측정이 안 되는 환경은 그대로 둔다 */ }
+  }
+
+  // 금리 비상 노드(SVG) — 글꼴이 커져도 두 텍스트가 겹치지 않게 폭을 맞춘다 (x=108 시작 · x=252 오른쪽 끝)
+  function fitRateNodeText(rn, rg) {
+    if (!rn || !rg) return;
+    [rn, rg].forEach((el) => { el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust'); });
+    try {
+      const AVAIL = 252 - 108, GAP = 6;
+      const nw = rn.getComputedTextLength(), gw = rg.getComputedTextLength();
+      if (!(nw > 0) || !(gw > 0) || nw + gw + GAP <= AVAIL) return;
+      const gMax = Math.max(36, AVAIL - nw - GAP);
+      if (gw > gMax) { rg.setAttribute('textLength', gMax.toFixed(1)); rg.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      if (nw + Math.min(gw, gMax) + GAP > AVAIL) {
+        const nMax = Math.max(30, AVAIL - Math.min(gw, gMax) - GAP);
+        rn.setAttribute('textLength', nMax.toFixed(1)); rn.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      }
+    } catch (e) { /* SVG 측정이 안 되는 환경은 그대로 둔다 */ }
+  }
+
   function updateEgg() {
     if (!state.market || !$('#eggSvg')) return;
     const t = triggerInfo();
@@ -1130,16 +1157,18 @@
     // 현재 위치 박스 — 평상시 ^NDX 낙폭 / 금리 비상 시 Fed 기준금리
     const ddEl = $('#eggNowDd'), stEl = $('#eggNowStage'), subEl = $('#eggNowSub');
     if (ddEl) {
-      ddEl.textContent = t.rateSw ? `Fed ${t.fedHigh.toFixed(2)}% ≤ 3.5%` : '^NDX ' + pctStr(t.dd);
+      ddEl.textContent = t.rateSw ? `Fed ${t.fedHigh.toFixed(2)}% ≤ 3.5%` : '나스닥100 ' + pctStr(t.dd);
       ddEl.setAttribute('font-size', t.rateSw ? '13' : '14');
+      fitSvgText(ddEl, 118);
     }
     if (stEl) {
       stEl.textContent = t.rateSw ? '금리 비상 전환' : badge.text;
       stEl.setAttribute('fill', t.rateSw ? '#38BDF8' : badge.cls === 'amber' ? '#F0A020' : badge.cls === 'red' ? '#F6465D' : badge.cls === 'blue' ? '#7CA5FF' : '#787B86');
     }
     if (subEl) {
-      subEl.textContent = t.rateSw ? '^NDX ' + pctStr(t.dd) : `Fed ${t.fedHigh.toFixed(2)}% · −${gapPp}%p`;
+      subEl.textContent = t.rateSw ? '나스닥100 ' + pctStr(t.dd) : `Fed ${t.fedHigh.toFixed(2)}% · −${gapPp}%p`;
       subEl.setAttribute('fill', t.rateSw ? '#9AA3B2' : '#E8BE6A');
+      fitSvgText(subEl, 118);
     }
     // 금리 비상 노드(배지) + 진행 게이지
     const fill = $('#eggRateFill');
@@ -1147,6 +1176,7 @@
     const rn = $('#eggRateName'), rg = $('#eggRateGap');
     if (rn) rn.textContent = `금리 ${t.fedHigh.toFixed(2)}%`;
     if (rg) rg.textContent = t.rateSw ? '≤3.5% 충족 · 발동' : `≤3.5%까지 ${gapPp}%p`;
+    fitRateNodeText(rn, rg);
     const rnEl = $('#eggSvg .egg-node[data-node="7"]');
     if (rnEl) rnEl.setAttribute('aria-label', t.rateSw ? '금리 비상 전환 발동 · 기준금리 상단 3.50% 이하 · SGOV 2.75억 → 기본형 5종 일괄 전환' : `금리 ${t.fedHigh.toFixed(2)}% · 3.5%까지 ${gapPp}%p · 기준금리 상단 3.50% 이하 시 SGOV 2.75억 → 기본형 5종 일괄 전환`);
     $$('#eggSvg .egg-node').forEach((g) => {
@@ -1173,7 +1203,7 @@
       }
     }
     const em = $('#eggMeta');
-    if (em) em.textContent = t.rateSw ? `Fed ${t.fedHigh.toFixed(2)}% · 금리 비상 전환` : `^NDX ${pctStr(t.dd)} · ${EGG_NODES[t.stage].short}`;
+    if (em) em.textContent = t.rateSw ? `Fed ${t.fedHigh.toFixed(2)}% · 금리 비상 전환` : `나스닥100 ${pctStr(t.dd)} · ${EGG_NODES[t.stage].short}`;
   }
   /* 반달걀 노드 선택 — 금리 노드(7)는 주문 계산의 `금리 3.5% 이하` 시나리오(SCEN_A[4])와 연결 */
   function selectEggNode(node) {
@@ -1210,7 +1240,7 @@
     renderCalcManual();
     renderRules();
     renderStages();
-    $('#calcMeta').textContent = state.ws.on ? '실시간 시세' : `${fmtKstTime(state.market.updated_at)} 시세`;
+    $('#calcMeta').textContent = `${fmtKstTime(state.market.updated_at)} 시세`;
   }
 
   /* ------------------------------------------------------------------ */
@@ -1244,7 +1274,7 @@
     h1 += `<div class="hold-grid"><div class="donut-wrap"><svg viewBox="0 0 124 124" role="img" aria-label="보유 비중 도넛"><circle cx="62" cy="62" r="46" fill="none" stroke="#1C2127" stroke-width="14"/>${circles}</svg><div class="donut-center"><b>${eok(total)}</b><span>평가액</span></div></div><div class="hold-list">`;
     segs.forEach((s2) => {
       const w = s2.val / total * 100;
-      h1 += `<div class="hold-row"><i style="background:${s2.color}"></i><span class="ht">${s2.ticker === 'CASH' ? '현금' : s2.ticker}</span><span class="hs">${s2.ticker === 'CASH' ? '버퍼' : nf(s2.shares) + '주'} · ${w.toFixed(1)}%</span><span class="hv">${eok(s2.val)}</span></div>`;
+      h1 += `<div class="hold-row"><i style="background:${s2.color}"></i><span class="ht">${s2.ticker === 'CASH' ? '현금' : s2.ticker}</span><span class="hs">${s2.ticker === 'CASH' ? '버퍼' : nf(s2.shares) + '주'}\u00A0· ${w.toFixed(1)}%</span><span class="hv">${eok(s2.val)}</span></div>`;
     });
     h1 += '</div></div>';
     $('#holdCard').innerHTML = h1;
@@ -1253,12 +1283,12 @@
     let h2 = head('전환 후 5종 · v8', B, 'v8') + '<div class="v8-list">';
     B.rows.forEach((r) => {
       const w = r.valKrw / B.total * 100;
-      h2 += `<div class="hold-row"><i style="background:${COLORS[r.ticker]}"></i><span class="ht">${r.ticker}</span><span class="hs">${nf(r.shares)}주 · ${w.toFixed(1)}%</span><span class="hv">${eok(r.valKrw)}</span></div>`;
+      h2 += `<div class="hold-row"><i style="background:${COLORS[r.ticker]}"></i><span class="ht">${r.ticker}</span><span class="hs">${nf(r.shares)}주\u00A0· ${w.toFixed(1)}%</span><span class="hv">${eok(r.valKrw)}</span></div>`;
     });
     if (B.p.buffer_krw > 0) {
-      h2 += `<div class="hold-row"><i style="background:${COLORS.CASH}"></i><span class="ht">현금</span><span class="hs">버퍼 · ${(B.p.buffer_krw / B.total * 100).toFixed(1)}%</span><span class="hv">${eok(B.p.buffer_krw)}</span></div>`;
+      h2 += `<div class="hold-row"><i style="background:${COLORS.CASH}"></i><span class="ht">현금</span><span class="hs">버퍼\u00A0· ${(B.p.buffer_krw / B.total * 100).toFixed(1)}%</span><span class="hv">${eok(B.p.buffer_krw)}</span></div>`;
     }
-    h2 += `</div><div class="sync-note">${H.as_of.replace(' KST', '')} 기준 · 매매 뒤 data/holdings.json 주수를 고칩니다</div>`;
+    h2 += '</div>';
     $('#v8Card').innerHTML = h2;
 
     $('#holdMeta').textContent = `${H.as_of.replace(' KST', '')} 기준`;
@@ -1401,7 +1431,7 @@
       renderCalcBody();
       renderStages();
       updateEgg();
-      $('#calcMeta').textContent = state.ws.on ? '실시간 시세' : `${fmtKstTime(state.market.updated_at)} 시세`;
+      $('#calcMeta').textContent = `${fmtKstTime(state.market.updated_at)} 시세`;
       if (!typing) renderCalcTop();
     } else if (state.tab === 'portfolio') renderPortfolio();
     else if (state.tab === 'plan') renderPlan();
@@ -1467,7 +1497,7 @@
     a += sec('월별 세후 배당', md.basis);
     a += `<div class="card">${barChart(vals, fixedLine, md.min_month, md.max_month)}
       <div class="pl-legend"><span><i style="background:#F6465D"></i>최저 ${md.min_month}월 <b>${m1(vals[md.min_month - 1])}</b></span><span><i style="background:#F0A020"></i>최고 ${md.max_month}월 <b>${m1(vals[md.max_month - 1])}</b></span><span>평균 <b>${m1(unit)}</b></span></div>
-      <div class="pl-note">점선 = 월 고정비 ${m1(fixedLine)} · 고정비에 못 미치는 달 <b>${shortN}개월</b> · 지금 시세로 맞춘 추정</div></div>`;
+      <div class="pl-note">점선 = 월 고정비 ${m1(fixedLine)} · 고정비에 못 미치는 달 <b>${shortN}개월</b></div></div>`;
 
     a += sec('고정비 3단계', '월 기준');
     a += `<div class="card">${P.fixed_phases.map((f) => `<div class="rule-line"><span>${f.name} · ${f.period}<small>${f.d}</small></span><b>${f.v}</b></div>`).join('')}</div>`;
@@ -1574,7 +1604,7 @@
     renderSignals();
     renderPortfolio();
     renderPlan();
-    $('#foot').innerHTML = '시세 Yahoo Finance · 금리 NY Fed · 미 재무부 · 차트 TradingView' + ((APP || IS_STANDALONE) ? '' : '<br><a class="foot-link" href="./dist/%EC%98%A8%EC%83%88%EB%AF%B8%EB%A1%9C.apk" download="온새미로.apk">안드로이드 앱 받기</a><button type="button" class="foot-link" data-action="ios-open">아이폰 앱 받기</button>');
+    $('#foot').innerHTML = (APP || IS_STANDALONE) ? '' : '<a class="foot-link" href="./dist/%EC%98%A8%EC%83%88%EB%AF%B8%EB%A1%9C.apk" download="온새미로.apk">안드로이드 앱 받기</a><button type="button" class="foot-link" data-action="ios-open">아이폰 앱 받기</button>';
   }
 
   function switchTab(tab) {
@@ -1741,21 +1771,66 @@
       renderAll();
     } catch (err) {
       const wl = $('#watchlist');
-      if (wl) wl.innerHTML = `<div class="err-box">시세를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요. (${err.message})</div>`;
+      if (wl) wl.innerHTML = `<div class="err-box">시세를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</div>`;
+    }
+  }
+
+  // 강제 새로고침 뒤 주소에 남은 ?_= 타임스탬프를 지운다
+  function cleanRefreshParam() {
+    try {
+      const u = new URL(location.href);
+      if (!u.searchParams.has('_')) return;
+      u.searchParams.delete('_');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* 주소 정리 실패는 무시 */ }
+  }
+
+  /* 우측 상단 새로고침(⟳) — 캐시와 서비스워커를 지우고 캐시를 우회해 새로 연다 */
+  let refreshing = false;
+  async function hardRefresh() {
+    if (refreshing) return;
+    refreshing = true;
+    const rb = $('#refreshBtn');
+    const note = $('#refreshNote');
+    if (rb) { rb.classList.add('spin'); rb.setAttribute('aria-busy', 'true'); }
+    if (note) { note.textContent = '캐시 삭제 중…'; note.hidden = false; }
+    try {
+      await Promise.race([
+        (async () => {
+          try {
+            if (window.caches && caches.keys) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+          } catch (e) { /* 캐시 API를 못 쓰는 환경은 넘어간다 */ }
+          try {
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map((r) => r.unregister()));
+            }
+          } catch (e) { /* 서비스워커 없이도 동작한다 */ }
+        })(),
+        new Promise((res) => setTimeout(res, 1500)),
+      ]);
+    } catch (e) { /* 정리에 실패해도 아래에서 새로 연다 */ }
+    if (note) note.textContent = '새로 여는 중…';
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('_', String(Date.now()));
+      location.replace(u.toString());
+    } catch (e) {
+      try { location.reload(); } catch (e2) { /* noop */ }
     }
   }
 
   function init() {
+    cleanRefreshParam();
     bindEvents();
     load();
     const rb = $('#refreshBtn');
-    if (rb) {
-      rb.addEventListener('click', async () => {
-        rb.classList.add('spin');
-        await load();
-        setTimeout(() => rb.classList.remove('spin'), 700);
-      });
-    }
+    if (rb) rb.addEventListener('click', hardRefresh);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.market) updateEgg(); }).catch(() => {});
+    window.addEventListener('resize', () => { fitRateNodeText($('#eggRateName'), $('#eggRateGap')); fitSvgText($('#eggNowDd'), 118); fitSvgText($('#eggNowSub'), 118); });
     // 시세 파일(REST)은 60초마다 다시 받고, 그 사이는 웹소켓 체결가로 채운다
     setInterval(() => {
       const ae = document.activeElement;
