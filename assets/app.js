@@ -419,28 +419,6 @@
     cont.appendChild(s);
     el.appendChild(cont);
   }
-  function mountTape() {
-    mountTv($('#tvTape'), 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js', {
-      symbols: [
-        { proName: 'OANDA:NAS100USD', title: '나스닥100' },
-        { proName: 'OANDA:SPX500USD', title: 'SPX' },
-        { proName: 'FX_IDC:USDKRW', title: '원/달러' },
-        { proName: 'FX_IDC:USDTHB', title: '달러/바트' },
-        { proName: 'NASDAQ:QQQI', title: 'QQQI' },
-        { proName: 'NYSE:SGOV', title: 'SGOV' },
-        { proName: 'NASDAQ:JEPQ', title: 'JEPQ' },
-        { proName: 'NASDAQ:GPIQ', title: 'GPIQ' },
-        { proName: 'AMEX:SCHD', title: 'SCHD' },
-        { proName: 'AMEX:VOO', title: 'VOO' },
-      ],
-      showSymbolLogo: false,
-      isTransparent: false,
-      displayMode: 'regular',
-      colorTheme: 'dark',
-      locale: 'kr',
-      backgroundColor: '#0B0E11',
-    }, false);
-  }
   function mountTvChart(sym) {
     const tvSym = (state.market && state.market.tv && state.market.tv[sym]) || TV[sym];
     const mobile = window.innerWidth < 900;
@@ -1897,7 +1875,6 @@
   }
 
   function init() {
-    mountTape();
     bindEvents();
     load();
     const rb = $('#refreshBtn');
