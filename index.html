@@ -6,21 +6,21 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0E11">
 <title>온새미로</title>
-<link rel="icon" href="./assets/icon.png?v=21">
-<link rel="manifest" href="./manifest.webmanifest?v=21">
-<link rel="apple-touch-icon" href="./assets/icon-180.png?v=21">
+<link rel="icon" href="./assets/icon.png?v=22">
+<link rel="manifest" href="./manifest.webmanifest?v=22">
+<link rel="apple-touch-icon" href="./assets/icon-180.png?v=22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="온새미로">
-<link rel="stylesheet" href="./assets/style.css?v=21">
+<link rel="stylesheet" href="./assets/style.css?v=22">
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <img class="brand-icon" src="./assets/icon.png?v=21" alt="">
+      <img class="brand-icon" src="./assets/icon.png?v=22" alt="">
       <span class="brand-name">온새미로</span>
     </div>
     <nav class="top-nav" id="topNav">
@@ -39,6 +39,24 @@
     </button>
   </div>
 </header>
+
+<section class="hero-fx" id="heroFx" aria-label="나스닥 · 환율">
+  <button type="button" class="hfx" id="hfxNdx" data-action="openChart" data-sym="NDX" aria-label="나스닥100 차트 열기">
+    <span class="hfx-l">나스닥</span>
+    <span class="hfx-v" id="hfxNdxV" data-f="hfx-ndx">—</span>
+    <span class="hfx-s"><span class="chg" id="hfxNdxC">—</span></span>
+  </button>
+  <div class="hfx" id="hfxKrw">
+    <span class="hfx-l">USD/KRW</span>
+    <span class="hfx-v" id="hfxKrwV" data-f="hfx-krw">—</span>
+    <span class="hfx-s"><span class="chg" id="hfxKrwC">—</span></span>
+  </div>
+  <div class="hfx" id="hfxThb">
+    <span class="hfx-l">USD/THB</span>
+    <span class="hfx-v" id="hfxThbV" data-f="hfx-thb">—</span>
+    <span class="hfx-s"><span class="chg" id="hfxThbC">—</span><span class="hfx-x" id="hfxKrwThb"></span></span>
+  </div>
+</section>
 
 <div class="tape" id="tvTape"></div>
 
@@ -191,6 +209,6 @@
   </div>
 </div>
 
-<script src="./assets/app.js?v=21"></script>
+<script src="./assets/app.js?v=22"></script>
 </body>
 </html>

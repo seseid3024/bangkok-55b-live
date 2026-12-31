@@ -37,6 +37,7 @@ UA = (
 ETFS = ["QQQI", "SGOV", "JEPQ", "GPIQ", "SPYI", "SCHD", "VOO"]
 INDICES = [("NDX", "^NDX", "NASDAQ-100"), ("SPX", "^GSPC", "S&P 500")]
 FX_SYMBOL = "KRW=X"
+FX_THB_SYMBOL = "THB=X"
 TV_SYMBOL = {
     # Widget-verified IDs: TradingView embed returns "symbol isn't available" for
     # NASDAQ:NDX / SP:SPX / TVC:* bonds, so indices use the OANDA CFD quotes.
@@ -283,6 +284,27 @@ def yahoo_yield(symbol: str) -> tuple[float, str] | None:
     return c["price"], asof
 
 
+def fx_thb_fallback() -> tuple[float, str, str] | None:
+    """USD/THB fallback when Yahoo THB=X fails: Frankfurter (ECB) then open.er-api."""
+    try:
+        d = json.loads(http_get("https://api.frankfurter.app/latest?from=USD&to=THB", timeout=15, retries=2))
+        v = (d.get("rates") or {}).get("THB")
+        if v:
+            return float(v), d.get("date") or "", "Frankfurter"
+    except Exception as exc:  # noqa: BLE001
+        log(f"[warn] Frankfurter THB: {exc}")
+    try:
+        d = json.loads(http_get("https://open.er-api.com/v6/latest/USD", timeout=15, retries=2))
+        v = (d.get("rates") or {}).get("THB")
+        if v:
+            ts = d.get("time_last_update_unix")
+            day = datetime.fromtimestamp(int(ts), tz=timezone.utc).strftime("%Y-%m-%d") if ts else ""
+            return float(v), day, "open.er-api"
+    except Exception as exc:  # noqa: BLE001
+        log(f"[warn] open.er-api THB: {exc}")
+    return None
+
+
 def collect_rates(prev: dict) -> tuple[dict, list[str]]:
     errors: list[str] = []
     src: list[str] = []
@@ -384,6 +406,7 @@ def main() -> int:
         "stale": False,
         "sources": {},
         "fx": None,
+        "fx_thb": None,
         "indices": {},
         "etfs": {},
         "tv": TV_SYMBOL,
@@ -407,6 +430,44 @@ def main() -> int:
         errors.append(f"fx: {exc}")
         if prev.get("fx"):
             out["fx"] = dict(prev["fx"], stale=True)
+
+    # FX USD/THB (kept separate from fx = USD/KRW)
+    try:
+        thb = fetch_chart(FX_THB_SYMBOL, rng="1mo")
+        out["fx_thb"] = {
+            "symbol": "USD/THB",
+            "price": r2(thb["price"]),
+            "prev_close": r2(thb["prev_close"]),
+            "chg_pct": thb["chg_pct"],
+            "high52": thb["high52"],
+            "low52": thb["low52"],
+            "spark": thb["spark"],
+            "asof": thb["asof"],
+            "source": "Yahoo Finance",
+        }
+    except Exception as exc:  # noqa: BLE001
+        log(f"[warn] FX THB: {exc}")
+        fb = fx_thb_fallback()
+        prev_thb = prev.get("fx_thb") or {}
+        if fb:
+            val, day, src = fb
+            pc = prev_thb.get("price")
+            out["fx_thb"] = {
+                "symbol": "USD/THB",
+                "price": r2(val),
+                "prev_close": r2(pc) if pc else None,
+                "chg_pct": r2((val / pc - 1.0) * 100.0) if pc else 0.0,
+                "high52": prev_thb.get("high52"),
+                "low52": prev_thb.get("low52"),
+                "spark": prev_thb.get("spark") or [],
+                "asof": day,
+                "source": src,
+            }
+        elif prev_thb:
+            out["fx_thb"] = dict(prev_thb, stale=True)
+            errors.append(f"fx_thb: {exc}")
+        else:
+            errors.append(f"fx_thb: {exc}")
 
     # Indices
     for key, sym, label in INDICES:
@@ -467,7 +528,8 @@ def main() -> int:
 
     # console summary
     fx = out.get("fx") or {}
-    log(f"[ok] {out['updated_at']}  fx={fx.get('price')}  errors={len(errors)}")
+    fx_thb = out.get("fx_thb") or {}
+    log(f"[ok] {out['updated_at']}  fx={fx.get('price')}  fx_thb={fx_thb.get('price')}  errors={len(errors)}")
     for k, v in out["indices"].items():
         log(f"  {k:4s} {v.get('price')} ({v.get('chg_pct'):+.2f}%)  dd52w={v.get('dd_pct')}%")
     for tk, v in out["etfs"].items():

@@ -425,6 +425,7 @@
         { proName: 'OANDA:NAS100USD', title: '나스닥100' },
         { proName: 'OANDA:SPX500USD', title: 'SPX' },
         { proName: 'FX_IDC:USDKRW', title: '원/달러' },
+        { proName: 'FX_IDC:USDTHB', title: '달러/바트' },
         { proName: 'NASDAQ:QQQI', title: 'QQQI' },
         { proName: 'NYSE:SGOV', title: 'SGOV' },
         { proName: 'NASDAQ:JEPQ', title: 'JEPQ' },
@@ -476,6 +477,36 @@
       `<span class="live-pill ${live ? 'ws' : ''}" title="시세 실시간 연결"><i class="${live ? 'blink' : 'dot stale'}"></i>${live ? '실시간' : '연결 중'}</span>` +
       `<span class="live-pill" title="시세 파일을 마지막으로 받은 시각"><i class="dot ${stale ? 'stale' : ''}"></i>${fmtKstTime(M.updated_at)}</span>` +
       (stale ? '<span class="stale-chip">지연</span>' : '');
+  }
+
+  // 맨 위 스트립: 나스닥 · USD/KRW · USD/THB
+  function renderHeroFx() {
+    const M = state.market;
+    if (!M || !M.fx) return;
+    const setTxt = (id, t) => { const el = document.getElementById(id); if (el && el.textContent !== t) el.textContent = t; };
+    const setChg = (id, v) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = sgnPct(v);
+      el.className = 'chg ' + cls(v);
+    };
+    const cur = {};
+    const ndx = M.indices && M.indices.NDX;
+    if (ndx) { setTxt('hfxNdxV', nf(ndx.price, 2)); setChg('hfxNdxC', ndx.chg_pct); cur['hfx-ndx'] = ndx.price; }
+    setTxt('hfxKrwV', nf(M.fx.price, 2)); setChg('hfxKrwC', M.fx.chg_pct); cur['hfx-krw'] = M.fx.price;
+    const thb = M.fx_thb;
+    if (thb && thb.price > 0) {
+      setTxt('hfxThbV', nf(thb.price, 2) + '฿');
+      setChg('hfxThbC', thb.chg_pct != null ? thb.chg_pct : 0);
+      const cross = M.fx.price > 0 ? M.fx.price / thb.price : null;
+      setTxt('hfxKrwThb', cross ? '1฿=' + nf(cross, 2) + '원' : '');
+      cur['hfx-thb'] = thb.price;
+    } else {
+      setTxt('hfxThbV', '—');
+      const c = document.getElementById('hfxThbC'); if (c) { c.textContent = '—'; c.className = 'chg'; }
+      setTxt('hfxKrwThb', '');
+    }
+    applyFlash(cur);
   }
 
   function renderMarkets() {
@@ -582,6 +613,17 @@
         <div class="wl-l"><div class="wl-tk">원/달러</div><div class="wl-nm">USD/KRW 환율</div></div>
         <div class="wl-spark">${sparkSVG(M.fx.spark, M.fx.chg_pct >= 0)}</div>
         <div class="wl-r"><div class="wl-px" data-f="px-FX">${nf(M.fx.price, 2)}</div><div class="badge-row"><span class="chg ${cls(M.fx.chg_pct)}" data-f="chg-FX">${sgnPct(M.fx.chg_pct)}</span>${ddTag(fxDd).replace('KEY', 'FX')}</div></div>
+      </div>`);
+    }
+    if (M.fx_thb && M.fx_thb.price > 0) {
+      const t = M.fx_thb;
+      const tDd = t.high52 ? (t.price / t.high52 - 1) * 100 : 0;
+      const cross = M.fx.price / t.price;
+      cur['px-THB'] = t.price; cur['chg-THB'] = t.chg_pct; cur['dd-THB'] = tDd;
+      wl.push(`<div class="wl-row static">
+        <div class="wl-l"><div class="wl-tk">달러/바트</div><div class="wl-nm">USD/THB · 1฿ ${nf(cross, 2)}원</div></div>
+        <div class="wl-spark">${sparkSVG(t.spark, t.chg_pct >= 0)}</div>
+        <div class="wl-r"><div class="wl-px" data-f="px-THB">${nf(t.price, 2)}฿</div><div class="badge-row"><span class="chg ${cls(t.chg_pct)}" data-f="chg-THB">${sgnPct(t.chg_pct)}</span>${ddTag(tDd).replace('KEY', 'THB')}</div></div>
       </div>`);
     }
     wl.push('<div class="wl-group" style="margin-top:8px">ETF</div>');
@@ -1358,7 +1400,7 @@
   /* ------------------------------------------------------------------ */
   const WS_URL = 'wss://streamer.finance.yahoo.com/?version=2';
   const WS_MAP = {
-    'KRW=X': ['fx'], '^NDX': ['idx', 'NDX'], '^GSPC': ['idx', 'SPX'],
+    'KRW=X': ['fx'], 'THB=X': ['fx_thb'], '^NDX': ['idx', 'NDX'], '^GSPC': ['idx', 'SPX'],
     QQQI: ['etf', 'QQQI'], SGOV: ['etf', 'SGOV'], JEPQ: ['etf', 'JEPQ'], GPIQ: ['etf', 'GPIQ'],
     SPYI: ['etf', 'SPYI'], SCHD: ['etf', 'SCHD'], VOO: ['etf', 'VOO'],
   };
@@ -1393,9 +1435,11 @@
   function applyTick(sym, t) {
     const M = state.market, m = WS_MAP[sym];
     if (!M || !m || !(t.price > 0)) return false;
-    if (m[0] === 'fx') {
-      M.fx.price = r2(t.price);
-      if (isFinite(t.chg)) M.fx.chg_pct = r2(t.chg);
+    if (m[0] === 'fx' || m[0] === 'fx_thb') {
+      const tgt = m[0] === 'fx' ? M.fx : M.fx_thb;
+      if (!tgt) return false;
+      tgt.price = r2(t.price);
+      if (isFinite(t.chg)) tgt.chg_pct = r2(t.chg);
       return true;
     }
     if (!t.regular) return false; // 정규장 체결만 반영 (프리·애프터 제외)
@@ -1478,6 +1522,7 @@
   function liveRender() {
     if (!state.market) return;
     renderTopStatus();
+    renderHeroFx();
     if (state.tab === 'markets') renderMarkets();
     else if (state.tab === 'chart') renderChartHead();
     else if (state.tab === 'signals') {
@@ -1667,6 +1712,7 @@
   /* ------------------------------------------------------------------ */
   function renderAll() {
     renderTopStatus();
+    renderHeroFx();
     renderMarkets();
     renderChartHead();
     renderSignals();
