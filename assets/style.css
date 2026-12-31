@@ -163,6 +163,8 @@ a { color: inherit; text-decoration: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .pf-now:hover { border-color: #3A4152; }
+.pf-now.rate-on { border-color: rgba(56, 189, 248, .55); }
+.pf-now.rate-on .pf-now-go { color: #7DD3FC; }
 .pf-now:active { transform: scale(.99); }
 .pf-tag {
   flex: none; font-size: 10px; font-weight: 800; letter-spacing: .02em;
@@ -180,6 +182,7 @@ a { color: inherit; text-decoration: none; }
 .trig-badge.amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(240, 160, 32, .3); }
 .trig-badge.red { background: var(--down-bg); color: var(--down); border-color: rgba(246, 70, 93, .3); }
 .trig-badge.blue { background: var(--accent-bg); color: #7CA5FF; border-color: rgba(41, 98, 255, .35); }
+.trig-badge.rate { background: rgba(56, 189, 248, .12); color: #7DD3FC; border-color: rgba(56, 189, 248, .4); }
 
 .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .kpi {
@@ -761,6 +764,37 @@ body {
 .egg-node.sel .egg-dot { fill: #F2F4F8; }
 .egg-node.cur .egg-pill { fill: #1C2438; }
 .egg-node:focus-visible .egg-pill { stroke: #fff; }
+/* 금리 비상 노드 (기준금리 상단 ≤3.50% 직통 전환) — 시안 계열 */
+.egg-node.t-rate .egg-pill { fill: #0D1A2A; stroke: rgba(56, 189, 248, .42); }
+.egg-node.t-rate .rt-name { fill: #E6F4FF; font-size: 10.6px; }
+.egg-node.t-rate .rt-gap { fill: #7DD3FC; font-size: 8.8px; }
+.egg-node.t-rate.sel .egg-pill { fill: #12263C; stroke: #38BDF8; stroke-width: 1.6; }
+.egg-gauge-bg { fill: rgba(255, 255, 255, .10); }
+.egg-gauge-fill { fill: #38BDF8; transition: width .5s ease; }
+/* 금리 비상 직통선 — 평상시 은은한 대기 점선, 발동(rate-on) 시 고대비 펄스·흐름 */
+.egg-rate-guide { fill: none; stroke: #38BDF8; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 2.4 5.4; opacity: .26; }
+.egg-rate-glow { fill: none; stroke: #38BDF8; stroke-width: 7; stroke-linecap: round; opacity: 0; filter: url(#eggSoftGlow); }
+.egg-rate-line { fill: none; stroke: #38BDF8; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 5 6; opacity: 0; filter: drop-shadow(0 0 3px rgba(56, 189, 248, .85)); }
+.egg-rate-comet { fill: none; stroke: #E0F2FE; stroke-width: 2.8; stroke-linecap: round; opacity: 0; filter: drop-shadow(0 0 2px #38BDF8); }
+.egg-rate-label { fill: #7DD3FC; opacity: .55; letter-spacing: -.01em; }
+@keyframes eggFlowR { to { stroke-dashoffset: -22; } }
+@keyframes eggRateGlow { 0%, 100% { opacity: .32; } 50% { opacity: .9; } }
+@keyframes eggRatePill { 0%, 100% { stroke-opacity: .55; } 50% { stroke-opacity: 1; } }
+.egg-svg.rate-on .egg-rate-guide { opacity: 0; }
+.egg-svg.rate-on .egg-rate-glow { opacity: .5; animation: eggRateGlow 1.5s ease-in-out infinite; }
+.egg-svg.rate-on .egg-rate-line { opacity: 1; animation: eggFlowR 1.3s linear infinite; }
+.egg-svg.rate-on .egg-rate-label { opacity: 1; fill: #BAE6FD; }
+.egg-svg.rate-on .egg-node.t-rate .egg-pill { fill: rgba(56, 189, 248, .16); stroke: #38BDF8; stroke-width: 1.6; animation: eggRatePill 1.5s ease-in-out infinite; }
+.egg-svg.rate-on .egg-node.t-rate .egg-gauge-fill { fill: #E0F2FE; }
+.egg-svg.rate-on .egg-node[data-node="3"] .egg-pill { fill: rgba(56, 189, 248, .14); stroke: #38BDF8; stroke-width: 1.5; animation: eggRatePill 1.5s ease-in-out infinite; }
+.egg-svg.rate-on .egg-node[data-node="3"] .egg-pt { fill: #BAE6FD; }
+.egg-svg.rate-on .egg-node[data-node="3"] .egg-dot { stroke: #38BDF8; }
+.egg-svg.rate-on .egg-seg-g { opacity: .32; }
+.egg-svg.rate-on #eggTraceG { opacity: .18; }
+/* 금리 노드를 눌러 고를 때는 직통선을 미리 밝게 보여준다 (발동은 아님) */
+.egg-svg.rate-peek .egg-rate-guide { opacity: .9; }
+.egg-svg.rate-peek .egg-rate-line { opacity: .4; }
+.egg-svg.rate-peek .egg-rate-label { opacity: 1; fill: #BAE6FD; }
 
 /* 비콘 — 경로 활공 트레이스 + 다층 레이더 비콘
    트랙·트레이스는 --egg-c(초록 계열), 비콘은 초록 위에서 튀는 골드-화이트 --egg-b 계열 */
@@ -799,6 +833,7 @@ body {
 .egg-ddot.t-amber { background: var(--amber); box-shadow: 0 0 8px rgba(240, 160, 32, .7); }
 .egg-ddot.t-green { background: var(--up); box-shadow: 0 0 8px rgba(0, 192, 135, .7); }
 .egg-ddot.t-blue { background: var(--accent); box-shadow: 0 0 8px rgba(41, 98, 255, .8); }
+.egg-ddot.t-rate { background: #38BDF8; box-shadow: 0 0 8px rgba(56, 189, 248, .85); }
 .egg-ddot.t-red { background: var(--down); box-shadow: 0 0 8px rgba(246, 70, 93, .7); }
 .egg-dk { flex: none; font-size: 10.5px; font-weight: 800; color: var(--tx-hi); }
 .egg-dr { font-weight: 700; color: #B9BFCC; overflow: hidden; text-overflow: ellipsis; }
@@ -813,6 +848,7 @@ body {
 .egg-lg i.b { background: #2E9BFF; }
 .egg-lg i.r { background: var(--down); }
 .egg-lg i.y { background: var(--amber); }
+.egg-lg i.c { background: #38BDF8; }
 
 @media (max-width: 420px) {
   .principle { grid-template-columns: 1fr; }

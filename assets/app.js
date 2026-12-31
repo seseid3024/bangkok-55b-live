@@ -124,6 +124,8 @@
     plan: null,
     planTab: 'life',
     eggSel: null,
+    scenPick: null,
+    scenAuto: false,
     ticks: {},
     ws: { sock: null, on: false, last: 0, retry: 0, timer: null, dirty: false },
   };
@@ -259,7 +261,7 @@
   }
   function triggerBadge() {
     const t = triggerInfo();
-    if (t.rateSw) return { cls: 'blue', text: '금리 전환 조건' };
+    if (t.rateSw) return { cls: 'rate', text: '금리 비상 전환' };
     if (t.stage === 3) return { cls: 'red', text: '3단계 매수 구간' };
     if (t.stage === 2) return { cls: 'red', text: '2단계 매수 구간' };
     if (t.stage === 1) return { cls: 'amber', text: '1단계 매수 구간' };
@@ -532,7 +534,9 @@
     const w = clamp(Math.abs(dd) / 40 * 100, 0, 100);
     const t = triggerInfo();
     const pfNow = $('#pfNowText');
-    if (pfNow) pfNow.textContent = '반달걀 ' + EGG_NODES[t.stage].short;
+    if (pfNow) pfNow.textContent = t.rateSw ? '반달걀 금리 비상 전환' : '반달걀 ' + EGG_NODES[t.stage].short;
+    const pfBtn = $('#pfNow');
+    if (pfBtn) pfBtn.classList.toggle('rate-on', t.rateSw);
     const nextLvl = t.stage < 3 ? -(t.stage + 1) * 10 : null;
     const footRight = nextLvl
       ? `다음 ${nextLvl}%까지 <b>${Math.abs(nextLvl - dd).toFixed(1)}%p</b>`
@@ -889,17 +893,21 @@
     { tone: 'blue', short: '회복', d: '잉여 배당 분기 SCHD 65 · VOO 35 · −10%면 당겨 매수' },
     { tone: 'red', short: '고점', d: 'SGOV 복귀 금지 · 리밸런싱 시 4.64억 → 2.15억' },
     { tone: 'amber', short: '12월 예외', long: true, d: '1년 1회(12월) 부족할 때만 · 차익 안에서 1년치 이동 (50만 미만 패스)' },
+    { tone: 'rate', short: '금리 비상', long: true, d: '기준금리 상단 ≤3.50% 도달 시 낙폭 무관 SGOV 2.75억 → 기본형 5종 일괄 전환 (0.25억 버퍼 유지)' },
   ];
+  const RATE_GAUGE_LO = 5.5; // 게이지 좌(0%) 기준
+  const EGG_RATE_LANE = 'M 180 258 L 180 392';
 
   function eggSvgHtml() {
     const N = EGG.node, X = EGG.x, P = EGG.paths, f = (v) => v.toFixed(1);
     const [n0, n1, n2, n3, n4, n5] = N;
     const seg = (i, d) => `<g class="egg-seg-g" id="eggSeg${i}"><path class="egg-base" d="${d}"/><path class="egg-core" d="${d}" marker-end="url(#egArrG)"/><path class="egg-flow" d="${d}"/></g>`;
-    return `<svg id="eggSvg" class="egg-svg" viewBox="0 0 360 432" role="img" aria-label="코스톨라니 반달걀 사이클">
+    return `<svg id="eggSvg" class="egg-svg" viewBox="0 0 360 492" role="img" aria-label="코스톨라니 반달걀 사이클">
       <defs>
         <radialGradient id="eggFill" cx="50%" cy="46%" r="64%"><stop offset="0%" stop-color="#172036"/><stop offset="66%" stop-color="#10151F"/><stop offset="100%" stop-color="#0C1018"/></radialGradient>
         <marker id="egArrG" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00C087"/></marker>
         <marker id="egArrY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F0A020"/></marker>
+        <marker id="egArrR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38BDF8"/></marker>
         <radialGradient id="eggBeaconHalo" cx="50%" cy="50%" r="50%"><stop offset="0%" class="egg-hs0"/><stop offset="42%" class="egg-hs1"/><stop offset="100%" class="egg-hs2"/></radialGradient>
         <radialGradient id="eggCoreGrad" cx="40%" cy="34%" r="74%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="42%" class="egg-hs3"/><stop offset="100%" class="egg-hs4"/></radialGradient>
         <filter id="eggSoftGlow" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="2.4"/></filter>
@@ -922,24 +930,28 @@
         <circle cx="${f(X[0])}" cy="${f(X[1])}" r="11" fill="#170B0E" stroke="#F6465D" stroke-width="2"/>
         <path d="M${f(X[0] - 4.2)} ${f(X[1] - 4.2)}L${f(X[0] + 4.2)} ${f(X[1] + 4.2)}M${f(X[0] + 4.2)} ${f(X[1] - 4.2)}L${f(X[0] - 4.2)} ${f(X[1] + 4.2)}" stroke="#F6465D" stroke-width="2.4" stroke-linecap="round" fill="none"/>
       </g>
-      <rect id="eggNowBox" class="egg-nowbox" x="120" y="144" width="120" height="70" rx="13" fill="rgba(9,12,18,.8)"/>
-      <rect id="eggNowSweep" class="egg-nowsweep" x="120" y="144" width="120" height="70" rx="13" pathLength="100" fill="none"/>
-      <text x="180" y="161" text-anchor="middle" font-size="9" font-weight="700" fill="#E8BE6A" letter-spacing="1.2">현재 위치</text>
-      <text id="eggNowDd" x="180" y="184" text-anchor="middle" font-size="14" font-weight="800" fill="#F2F4F8">^NDX —</text>
-      <text id="eggNowStage" x="180" y="202" text-anchor="middle" font-size="10" font-weight="800" fill="#F0A020">—</text>
-      <path class="egg-gold-glow" d="M 256 300 Q 180 324 104 298"/>
-      <path class="egg-gold" d="M 256 300 Q 180 324 104 298" marker-end="url(#egArrY)"/>
-      <text x="180" y="334" text-anchor="middle" font-size="12" font-weight="800" fill="#F2F4F8">원금 매도 0원</text>
-      <text x="180" y="348" text-anchor="middle" font-size="8.8" font-weight="600" fill="#787B86">평생 배당 · 보유 구조</text>
-      <g class="egg-node t-amber egg-exc" data-action="egg-node" data-node="6" tabindex="0" role="button" aria-label="12월 예외 · 배당 부족 시 · SCHD·VOO 차익 → SPYI·GPIQ">
-        <rect class="egg-hit" x="88" y="218" width="184" height="54" rx="14"/>
-        <rect class="egg-pill" x="92" y="222" width="176" height="46" rx="12"/>
-        <text class="egg-pt exc-t1" x="180" y="241" text-anchor="middle">12월 예외 · 배당 부족 시</text>
-        <text class="egg-pt exc-t2" x="180" y="258" text-anchor="middle">SCHD·VOO 차익 → SPYI·GPIQ</text>
-        <text class="egg-pt exc-end" x="236" y="293" text-anchor="middle">SCHD·VOO</text>
-        <text class="egg-pt exc-end" x="128" y="290" text-anchor="middle">SPYI·GPIQ</text>
-        <circle class="egg-hit" cx="180" cy="311.5" r="16"/>
-        <circle class="egg-dot" cx="180" cy="311.5" r="5.5"/>
+      <text x="180" y="103" text-anchor="middle" font-size="11" font-weight="800" fill="#F2F4F8">원금 매도 0원</text>
+      <text x="180" y="116.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#787B86">평생 배당 · 보유 구조</text>
+      <rect id="eggNowBox" class="egg-nowbox" x="116" y="134" width="128" height="86" rx="14" fill="rgba(9,12,18,.8)"/>
+      <rect id="eggNowSweep" class="egg-nowsweep" x="116" y="134" width="128" height="86" rx="14" pathLength="100" fill="none"/>
+      <text x="180" y="150.5" text-anchor="middle" font-size="9" font-weight="700" fill="#E8BE6A" letter-spacing="1.2">현재 위치</text>
+      <text id="eggNowDd" x="180" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#F2F4F8">^NDX —</text>
+      <text id="eggNowStage" x="180" y="189" text-anchor="middle" font-size="10" font-weight="800" fill="#F0A020">—</text>
+      <text id="eggNowSub" x="180" y="207" text-anchor="middle" font-size="8.6" font-weight="700" fill="#9AA3B2">—</text>
+      <g id="eggRateLane" class="egg-rate-lane" aria-hidden="true">
+        <path id="eggRateGuide" class="egg-rate-guide" d="${EGG_RATE_LANE}"/>
+        <path id="eggRateGlow" class="egg-rate-glow" d="${EGG_RATE_LANE}"/>
+        <path id="eggRatePath" class="egg-rate-line" d="${EGG_RATE_LANE}" marker-end="url(#egArrR)"/>
+        <path id="eggRateComet" class="egg-rate-comet" d="${EGG_RATE_LANE}"/>
+        <text class="egg-rate-label" x="188" y="312" font-size="8" font-weight="700">금리 비상 직통</text>
+      </g>
+      <g class="egg-node t-rate" data-action="egg-node" data-node="7" tabindex="0" role="button" aria-label="금리 비상 전환 · 기준금리 상단 3.50% 이하 시 SGOV 2.75억 → 기본형 5종 일괄 전환">
+        <rect class="egg-hit" x="88" y="218" width="184" height="46" rx="14"/>
+        <rect class="egg-pill" x="96" y="224" width="168" height="34" rx="11"/>
+        <text class="egg-pt rt-name" id="eggRateName" x="108" y="241" text-anchor="start">금리 —</text>
+        <text class="egg-pt rt-gap" id="eggRateGap" x="252" y="241" text-anchor="end">—</text>
+        <rect class="egg-gauge-bg" x="108" y="247.5" width="144" height="3.4" rx="1.7"/>
+        <rect class="egg-gauge-fill" id="eggRateFill" x="108" y="247.5" width="0" height="3.4" rx="1.7"/>
       </g>
       <g class="egg-node t-amber" data-action="egg-node" data-node="0" tabindex="0" role="button" aria-label="출발">
         <rect class="egg-hit" x="80" y="4" width="200" height="28" rx="14"/>
@@ -963,11 +975,11 @@
         <text class="egg-pt" x="40" y="285.2" text-anchor="middle">2단계 −20%</text>
         <circle class="egg-dot" cx="${f(n2[0])}" cy="${f(n2[1])}" r="6"/>
       </g>
-      <g class="egg-node t-green" data-action="egg-node" data-node="3" tabindex="0" role="button" aria-label="3단계 −30%">
+      <g class="egg-node t-green" data-action="egg-node" data-node="3" tabindex="0" role="button" aria-label="3단계 −30% 완성 · 기본형 5종">
         <circle class="egg-hit" cx="${f(n3[0])}" cy="${f(n3[1])}" r="20"/>
-        <rect class="egg-hit" x="108" y="398" width="144" height="32" rx="16"/>
-        <rect class="egg-pill" x="112" y="402" width="136" height="24" rx="12"/>
-        <text class="egg-pt" x="180" y="418" text-anchor="middle">3단계 · −30% 완성</text>
+        <rect class="egg-hit" x="74" y="398" width="212" height="32" rx="16"/>
+        <rect class="egg-pill" x="80" y="402" width="200" height="24" rx="12"/>
+        <text class="egg-pt" x="180" y="418" text-anchor="middle">3단계 −30% · 완성(기본형 5종)</text>
         <circle class="egg-dot" cx="${f(n3[0])}" cy="${f(n3[1])}" r="6.5"/>
       </g>
       <g class="egg-node t-blue" data-action="egg-node" data-node="4" tabindex="0" role="button" aria-label="회복 · 상승장">
@@ -983,6 +995,16 @@
         <rect class="egg-pill" x="251" y="115" width="96" height="23" rx="11.5"/>
         <text class="egg-pt" x="299" y="130.5" text-anchor="middle">고점 · 복귀 금지</text>
         <circle class="egg-dot" cx="${f(n5[0])}" cy="${f(n5[1])}" r="6"/>
+      </g>
+      <g class="egg-node t-amber egg-exc egg-exc-strip" data-action="egg-node" data-node="6" tabindex="0" role="button" aria-label="12월 예외 · 배당 부족 시 · SCHD·VOO 차익 → SPYI·GPIQ">
+        <rect class="egg-hit" x="10" y="440" width="340" height="48" rx="14"/>
+        <rect class="egg-pill" x="18" y="444" width="324" height="40" rx="12"/>
+        <text class="egg-pt exc-t1" x="180" y="460" text-anchor="middle">12월 예외 · 배당 부족 시</text>
+        <text class="egg-pt exc-end" x="82" y="472.5" text-anchor="middle">SPYI·GPIQ</text>
+        <text class="egg-pt exc-end" x="278" y="472.5" text-anchor="middle">SCHD·VOO</text>
+        <path class="egg-gold-glow" d="M 240 468 Q 180 482 120 468"/>
+        <path class="egg-gold" d="M 240 468 Q 180 482 120 468" marker-end="url(#egArrY)"/>
+        <circle class="egg-dot" cx="180" cy="475" r="5"/>
       </g>
       <g id="eggBeacon" class="egg-beacon" style="transform:translate(${f(n0[0])}px, ${f(n0[1])}px)">
         <circle class="egg-glow" r="30" fill="url(#eggBeaconHalo)"/>
@@ -1008,21 +1030,29 @@
   /* 비콘 위치: ^NDX 낙폭을 초록 아크 위 정확한 길이로 환산
      0% → 출발, −10% → 1단계, −20% → 2단계, −30% 이하 → 3단계.
      예) −11.50% = 1단계에서 2단계 쪽으로 15% (−10 → −20 구간의 0.15) */
-  const eggAnim = { ready: false, lens: null, total: 0, raf: 0, cur: 0, from: 0, target: 0, start: 0, dur: 0, entered: false };
+  const eggAnim = { ready: false, lens: null, total: 0, raf: 0, cur: 0, from: 0, target: 0, start: 0, dur: 0, entered: false, route: 'dd', rateTotal: 0 };
   /* 경로 트레이스 색 — 초록 트랙과 같은 계열 */
   const EGG_TONES = [['#F0C05A', '#FFE7B0'], ['#56D364', '#B7F7C1'], ['#56D364', '#B7F7C1'], ['#FF7B72', '#FFC4BF']];
   /* 비콘 색 [본체, 밝은 끝, 깊은 글로우] — 초록 트랙 위에서 튀는 골드-화이트(0·1·2단계), 3단계 핫 코랄-화이트.
      비콘은 prefers-reduced-motion 설정과 무관하게 항상 움직인다. */
   const EGG_BEACON = [['#FFD166', '#FFF1C2', '#FF9F1C'], ['#FFD166', '#FFF1C2', '#FF9F1C'], ['#FFD166', '#FFF1C2', '#FF9F1C'], ['#FF6B6B', '#FFE0DC', '#FF3B4E']];
+  /* 금리 비상 전환(기준금리 상단 ≤3.50%) 색 — 시안 계열 */
+  const EGG_RATE = { c: ['#38BDF8', '#BAE6FD'], b: ['#38BDF8', '#E0F2FE', '#0284C7'] };
+
+  /* 기준금리 상단이 3.50%(RATE_FLOOR)에 닿는 진행도 — 게이지 0%는 5.50%, 100%는 3.50% */
+  function rateProgress(fedHigh) {
+    return clamp((RATE_GAUGE_LO - Number(fedHigh)) / (RATE_GAUGE_LO - RATE_FLOOR), 0, 1);
+  }
   function eggInitGeo() {
     if (eggAnim.ready) return true;
-    const tr = $('#eggTrace'), m0 = $('#eggM0'), m1 = $('#eggM1'), m2 = $('#eggM2');
-    if (!tr || !m0 || !m1 || !m2) return false;
+    const tr = $('#eggTrace'), m0 = $('#eggM0'), m1 = $('#eggM1'), m2 = $('#eggM2'), rp = $('#eggRatePath');
+    if (!tr || !m0 || !m1 || !m2 || !rp) return false;
     const total = tr.getTotalLength();
     const l0 = m0.getTotalLength(), l1 = m1.getTotalLength(), l2 = m2.getTotalLength();
     const k = total / ((l0 + l1 + l2) || 1);
     eggAnim.lens = [l0 * k, l1 * k, l2 * k];
     eggAnim.total = total;
+    eggAnim.rateTotal = rp.getTotalLength();
     const glow = $('#eggTraceGlow');
     [glow, tr].forEach((p) => { if (p) p.style.strokeDasharray = total.toFixed(2) + ' ' + total.toFixed(2); });
     eggAnim.ready = true;
@@ -1038,10 +1068,38 @@
     if (d > -30) return L[0] + L[1] + L[2] * ((-d - 20) / 10);
     return L[0] + L[1] + L[2];
   }
-  function eggPaint(len) {
+  /* 평상시: 초록 트랙의 ^NDX 낙폭 위치 / 금리 비상(≤3.50%): 낙폭 무관 금리 직통선의 끝(3단계 · 완성) */
+  function eggRouteTarget(t) {
+    if (t.rateSw) return { route: 'rate', len: eggAnim.rateTotal };
+    return { route: 'dd', len: eggLenForDd(t.dd) };
+  }
+  function eggPaint(len, route) {
+    const A = eggAnim;
+    if (!A.ready) return;
+    const rt = route || A.route;
+    const be = $('#eggBeacon');
+    if (rt === 'rate') {
+      const rp = $('#eggRatePath');
+      if (!rp) return;
+      const total = A.rateTotal;
+      const cur = Math.max(0, Math.min(total, len));
+      const rcomet = $('#eggRateComet');
+      if (rcomet) {
+        const tail = Math.min(cur, 26);
+        rcomet.style.strokeDasharray = (tail > 0.3 ? tail.toFixed(2) : '0') + ' ' + total.toFixed(2);
+        rcomet.style.strokeDashoffset = (tail - cur).toFixed(2);
+        rcomet.style.opacity = cur > 0.5 ? '1' : '0';
+      }
+      const dcomet = $('#eggComet');
+      if (dcomet) dcomet.style.opacity = '0';
+      const pt = rp.getPointAtLength(cur);
+      if (be) be.style.transform = `translate(${pt.x.toFixed(2)}px, ${pt.y.toFixed(2)}px)`;
+      A.cur = cur;
+      return;
+    }
     const tr = $('#eggTrace');
-    if (!tr || !eggAnim.ready) return;
-    const total = eggAnim.total;
+    if (!tr) return;
+    const total = A.total;
     const cur = Math.max(0, Math.min(total, len));
     const off = (total - cur).toFixed(2);
     tr.style.strokeDashoffset = off;
@@ -1054,10 +1112,11 @@
       comet.style.strokeDashoffset = (tail - cur).toFixed(2);
       comet.style.opacity = cur > 0.5 ? '1' : '0';
     }
+    const rcomet = $('#eggRateComet');
+    if (rcomet) rcomet.style.opacity = '0';
     const pt = tr.getPointAtLength(cur);
-    const be = $('#eggBeacon');
     if (be) be.style.transform = `translate(${pt.x.toFixed(2)}px, ${pt.y.toFixed(2)}px)`;
-    eggAnim.cur = cur;
+    A.cur = cur;
   }
   function eggCancel() {
     if (eggAnim.raf) { cancelAnimationFrame(eggAnim.raf); eggAnim.raf = 0; }
@@ -1070,46 +1129,61 @@
       const p = A.dur > 0 ? Math.min(1, (now - A.start) / A.dur) : 1;
       const e = 1 - Math.pow(1 - p, 3); // cubic ease-out
       if (p < 1) {
-        eggPaint(A.from + (A.target - A.from) * e);
+        eggPaint(A.from + (A.target - A.from) * e, A.route);
         A.raf = requestAnimationFrame(step);
       } else {
         A.raf = 0; A.dur = 0;
-        eggPaint(A.target);
+        eggPaint(A.target, A.route);
       }
     };
     eggAnim.raf = requestAnimationFrame(step);
   }
-  function eggPlayEntry(dd) {
+  function eggPlayEntry(t) {
     if (!eggInitGeo()) return;
-    const target = eggLenForDd(dd);
-    eggAnim.entered = true;
-    eggAnim.target = target;
-    eggAnim.from = 0;
-    eggAnim.start = performance.now();
-    eggAnim.dur = 1400;
-    eggPaint(0);
+    const tg = eggRouteTarget(t);
+    const A = eggAnim;
+    eggCancel();
+    A.route = tg.route;
+    A.entered = true;
+    A.from = 0;
+    A.target = tg.len;
+    A.start = performance.now();
+    A.dur = 1400;
+    eggPaint(0, A.route);
     eggRun();
   }
-  function eggMoveTo(dd) {
+  function eggSync(t) {
     if (!eggInitGeo()) return;
-    const target = eggLenForDd(dd);
+    const tg = eggRouteTarget(t);
     const A = eggAnim;
-    if (!A.entered) { eggStop(); eggPaint(target); return; }
-    if (Math.abs(target - A.target) < 0.05) return;
-    if (A.raf) { A.target = target; return; }
+    if (!A.entered) { A.route = tg.route; eggStop(); eggPaint(tg.len, A.route); return; }
+    if (A.route !== tg.route) {
+      eggCancel();
+      A.route = tg.route;
+      A.from = 0;
+      A.target = tg.len;
+      A.start = performance.now();
+      A.dur = 1200;
+      eggPaint(0, A.route);
+      eggRun();
+      return;
+    }
+    if (Math.abs(tg.len - A.target) < 0.05) return;
+    if (A.raf) { A.target = tg.len; return; }
     A.from = A.cur;
-    A.target = target;
+    A.target = tg.len;
     A.start = performance.now();
     A.dur = 650;
     eggRun();
   }
-  function eggSetTone(stage) {
+  function eggSetTone(t) {
     const svg = $('#eggSvg');
     if (!svg) return;
-    const c = EGG_TONES[stage] || EGG_TONES[0];
+    svg.classList.toggle('rate-on', !!t.rateSw);
+    const c = t.rateSw ? EGG_RATE.c : (EGG_TONES[t.stage] || EGG_TONES[0]);
     svg.style.setProperty('--egg-c', c[0]);
     svg.style.setProperty('--egg-c-bright', c[1]);
-    const b = EGG_BEACON[stage] || EGG_BEACON[0];
+    const b = t.rateSw ? EGG_RATE.b : (EGG_BEACON[t.stage] || EGG_BEACON[0]);
     svg.style.setProperty('--egg-b', b[0]);
     svg.style.setProperty('--egg-b-bright', b[1]);
     svg.style.setProperty('--egg-b-deep', b[2]);
@@ -1119,33 +1193,72 @@
     if (!state.market || !$('#eggSvg')) return;
     const t = triggerInfo();
     const badge = triggerBadge();
-    eggSetTone(t.stage);
-    eggMoveTo(t.dd);
-    const ddEl = $('#eggNowDd');
-    if (ddEl) ddEl.textContent = '^NDX ' + pctStr(t.dd);
-    const stEl = $('#eggNowStage');
-    if (stEl) {
-      stEl.textContent = badge.text;
-      stEl.setAttribute('fill', badge.cls === 'amber' ? '#F0A020' : badge.cls === 'red' ? '#F6465D' : badge.cls === 'blue' ? '#7CA5FF' : '#787B86');
+    const gapPp = Math.max(0, t.fedHigh - RATE_FLOOR).toFixed(2);
+    eggSetTone(t);
+    eggSync(t);
+    const svgEl = $('#eggSvg');
+    if (svgEl) svgEl.classList.toggle('rate-peek', !t.rateSw && state.eggSel === 7);
+    // 현재 위치 박스 — 평상시 ^NDX 낙폭 / 금리 비상 시 Fed 기준금리
+    const ddEl = $('#eggNowDd'), stEl = $('#eggNowStage'), subEl = $('#eggNowSub');
+    if (ddEl) {
+      ddEl.textContent = t.rateSw ? `Fed ${t.fedHigh.toFixed(2)}% ≤ 3.5%` : '^NDX ' + pctStr(t.dd);
+      ddEl.setAttribute('font-size', t.rateSw ? '13' : '14');
     }
+    if (stEl) {
+      stEl.textContent = t.rateSw ? '금리 비상 전환' : badge.text;
+      stEl.setAttribute('fill', t.rateSw ? '#38BDF8' : badge.cls === 'amber' ? '#F0A020' : badge.cls === 'red' ? '#F6465D' : badge.cls === 'blue' ? '#7CA5FF' : '#787B86');
+    }
+    if (subEl) {
+      subEl.textContent = t.rateSw ? '^NDX ' + pctStr(t.dd) : `Fed ${t.fedHigh.toFixed(2)}% · −${gapPp}%p`;
+      subEl.setAttribute('fill', t.rateSw ? '#9AA3B2' : '#E8BE6A');
+    }
+    // 금리 비상 노드(배지) + 진행 게이지
+    const fill = $('#eggRateFill');
+    if (fill) fill.setAttribute('width', (144 * rateProgress(t.fedHigh)).toFixed(1));
+    const rn = $('#eggRateName'), rg = $('#eggRateGap');
+    if (rn) rn.textContent = `금리 ${t.fedHigh.toFixed(2)}%`;
+    if (rg) rg.textContent = t.rateSw ? '≤3.5% 충족 · 발동' : `≤3.5%까지 ${gapPp}%p`;
+    const rnEl = $('#eggSvg .egg-node[data-node="7"]');
+    if (rnEl) rnEl.setAttribute('aria-label', t.rateSw ? '금리 비상 전환 발동 · 기준금리 상단 3.50% 이하 · SGOV 2.75억 → 기본형 5종 일괄 전환' : `금리 ${t.fedHigh.toFixed(2)}% · 3.5%까지 ${gapPp}%p · 기준금리 상단 3.50% 이하 시 SGOV 2.75억 → 기본형 5종 일괄 전환`);
     $$('#eggSvg .egg-node').forEach((g) => {
       const id = Number(g.dataset.node);
-      g.classList.toggle('cur', id === t.stage);
+      g.classList.toggle('cur', id === t.stage && !t.rateSw);
       g.classList.toggle('sel', state.eggSel != null && id === state.eggSel);
     });
     [0, 1, 2].forEach((i) => { const g = $('#eggSeg' + i); if (g) g.classList.toggle('dim', t.stage < i + 1); });
-    const pick = state.eggSel != null ? state.eggSel : t.stage;
+    // 하단 요약 바 — 금리 비상 발동 시 기본 선택은 금리 노드
+    const pick = state.eggSel != null ? state.eggSel : (t.rateSw ? 7 : t.stage);
     const sel = EGG_NODES[pick] || EGG_NODES[0];
+    const isNow = pick === 7 ? t.rateSw : (pick === t.stage && !t.rateSw);
+    let desc = sel.d, long = !!sel.long;
+    if (pick === 7) {
+      desc = t.rateSw ? 'SGOV 2.75억 → 기본형 5종 (0.25억 버퍼 유지)' : '기준금리 상단 ≤3.50% 도달 시 낙폭 무관 SGOV 2.75억 → 기본형 5종 일괄 전환 (0.25억 버퍼 유지)';
+      long = true;
+    }
     const dEl = $('#eggDetail');
     if (dEl) {
-      const html = `<i class="egg-ddot t-${sel.tone}"></i><span class="egg-dk">${sel.short}${pick === t.stage ? ' · 지금' : ''}</span><span class="egg-dr">${sel.d}</span>`;
+      const html = `<i class="egg-ddot t-${sel.tone}"></i><span class="egg-dk">${sel.short}${isNow ? ' · 지금' : ''}</span><span class="egg-dr">${desc}</span>`;
       if (dEl._html !== html) {
         dEl.innerHTML = html; dEl._html = html;
-        dEl.classList.toggle('long', !!sel.long);
+        dEl.classList.toggle('long', long);
       }
     }
     const em = $('#eggMeta');
-    if (em) em.textContent = `^NDX ${pctStr(t.dd)} · ${EGG_NODES[t.stage].short}`;
+    if (em) em.textContent = t.rateSw ? `Fed ${t.fedHigh.toFixed(2)}% · 금리 비상 전환` : `^NDX ${pctStr(t.dd)} · ${EGG_NODES[t.stage].short}`;
+  }
+  /* 반달걀 노드 선택 — 금리 노드(7)는 주문 계산의 `금리 3.5% 이하` 시나리오(SCEN_A[4])와 연결 */
+  function selectEggNode(node) {
+    state.eggSel = node;
+    if (node === 7) {
+      state.mode = 'A'; state.scenA = 4;
+      state.scenPick = 4; state.scenAuto = false;
+      state.aAmt = null; state.aShares = null;
+      renderCalcAll();
+      renderStages();
+      const cc = $('#calcCard');
+      if (cc) { cc.classList.remove('pulse'); void cc.offsetWidth; cc.classList.add('pulse'); }
+    }
+    updateEgg();
   }
   function renderEgg() {
     if (!state.market) return;
@@ -1153,11 +1266,10 @@
     if (wrap && !$('#eggSvg')) {
       wrap.innerHTML = eggSvgHtml();
       eggStop();
-      eggAnim.ready = false; eggAnim.cur = 0; eggAnim.target = 0; eggAnim.entered = false;
+      eggAnim.ready = false; eggAnim.cur = 0; eggAnim.target = 0; eggAnim.entered = false; eggAnim.route = 'dd';
     }
     updateEgg();
-    if (state.tab === 'signals' && !eggAnim.entered) eggPlayEntry(triggerInfo().dd);
-  }
+    if (state.tab === 'signals' && !eggAnim.entered) eggPlayEntry(triggerInfo());  }
 
   function renderSignals() {
     renderEgg();
@@ -1572,7 +1684,7 @@
       if (!state.chartMounted || state.chartSym !== state.symbol) mountTvChart(state.symbol);
     }
     if (state.market) liveRender();
-    if (tab === 'signals' && state.market) eggPlayEntry(triggerInfo().dd);
+    if (tab === 'signals' && state.market) eggPlayEntry(triggerInfo());
     window.scrollTo(0, 0);
   }
 
@@ -1622,12 +1734,15 @@
         renderStages();
       } else if (act === 'scen') {
         const id = Number(el.dataset.scen);
-        if (state.mode === 'A') state.scenA = id; else state.scenB = id;
+        state.scenPick = id; state.scenAuto = false;
+        if (state.mode === 'A') { state.scenA = id; state.eggSel = id === 4 ? 7 : id; } else state.scenB = id;
         state.aAmt = null; state.aShares = null; state.sellPctB = null;
         renderCalcAll();
         renderStages();
+        updateEgg();
       } else if (act === 'stage-pick') {
         const id = Number(el.dataset.scen);
+        state.scenPick = id; state.scenAuto = false;
         state.mode = 'A'; state.scenA = id;
         state.aAmt = null; state.aShares = null; state.sellPctB = null;
         state.eggSel = id;
@@ -1641,8 +1756,7 @@
           if (window.innerWidth < 900) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       } else if (act === 'egg-node') {
-        state.eggSel = Number(el.dataset.node);
-        updateEgg();
+        selectEggNode(Number(el.dataset.node));
       } else if (act === 'goto-egg') {
         switchTab('signals');
         const eggCard = $('#eggCard');
@@ -1678,8 +1792,7 @@
       const n = e.target && e.target.closest ? e.target.closest('.egg-node') : null;
       if (!n || !state.market) return;
       e.preventDefault();
-      state.eggSel = Number(n.dataset.node);
-      updateEgg();
+      selectEggNode(Number(n.dataset.node));
     });
 
     document.addEventListener('input', (e) => {
@@ -1719,6 +1832,14 @@
       ]);
       state.market = m;
       state.holdings = h;
+      // 기준금리 상단이 3.50% 이하로 내려오면(비상 전환 발동) 주문 계산도 금리 시나리오를 기본으로 열어 둔다
+      const rateHit = m.rates.fed_target.high <= RATE_FLOOR;
+      if (rateHit && state.scenPick == null && !state.scenAuto) {
+        state.scenAuto = true; state.mode = 'A'; state.scenA = 4;
+      } else if (!rateHit && state.scenAuto) {
+        state.scenAuto = false;
+        if (state.scenPick == null) state.scenA = 1;
+      }
       reapplyTicks();
       if (!state.plan) {
         try { state.plan = await fetch('./data/plan.json' + bust, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)); } catch (e2) { state.plan = null; }
