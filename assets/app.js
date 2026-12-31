@@ -52,12 +52,18 @@
     // Widget-verified TradingView IDs (NASDAQ:NDX / SP:SPX / TVC bonds are refused in the embed widget)
     NDX: 'OANDA:NAS100USD', SPX: 'OANDA:SPX500USD', QQQI: 'NASDAQ:QQQI', SGOV: 'NYSE:SGOV',
     JEPQ: 'NASDAQ:JEPQ', GPIQ: 'NASDAQ:GPIQ', SPYI: 'CBOE:SPYI', SCHD: 'AMEX:SCHD', VOO: 'AMEX:VOO',
+    USDKRW: 'FX_IDC:USDKRW', USDTHB: 'FX_IDC:USDTHB',
+  };
+  const FX_META = {
+    USDKRW: { field: 'fx', name: '원/달러', sub: 'USD/KRW 환율 · TradingView FX_IDC', unit: '원' },
+    USDTHB: { field: 'fx_thb', name: '달러/바트', sub: 'USD/THB 환율 · TradingView FX_IDC', unit: '฿' },
   };
   const INDEX_SUB = {
     NDX: '차트는 CFD(OANDA) 실시간 · 낙폭은 52주 고점 기준',
     SPX: '차트는 CFD(OANDA) 실시간 · 낙폭은 52주 고점 기준',
   };
-  const SYMBOL_ORDER = ['NDX', 'QQQI', 'SGOV', 'JEPQ', 'GPIQ', 'SPYI', 'SCHD', 'VOO'];
+  const SYMBOL_ORDER = ['NDX', 'USDKRW', 'USDTHB', 'QQQI', 'SGOV', 'JEPQ', 'GPIQ', 'SPYI', 'SCHD', 'VOO'];
+  const SYM_LABEL = { USDKRW: 'USD/KRW', USDTHB: 'USD/THB' };
   const SHORT_NAME = {
     QQQI: 'NEOS Nasdaq-100 High Income', SGOV: 'iShares 0-3M Treasury',
     JEPQ: 'JPMorgan Nasdaq Equity Premium', GPIQ: 'Goldman Sachs Nasdaq-100 Premium',
@@ -587,7 +593,7 @@
     {
       const fxDd = M.fx.high52 ? (M.fx.price / M.fx.high52 - 1) * 100 : 0;
       cur['px-FX'] = M.fx.price; cur['chg-FX'] = M.fx.chg_pct; cur['dd-FX'] = fxDd;
-      wl.push(`<div class="wl-row static">
+      wl.push(`<div class="wl-row" data-action="openChart" data-sym="USDKRW">
         <div class="wl-l"><div class="wl-tk">원/달러</div><div class="wl-nm">USD/KRW 환율</div></div>
         <div class="wl-spark">${sparkSVG(M.fx.spark, M.fx.chg_pct >= 0)}</div>
         <div class="wl-r"><div class="wl-px" data-f="px-FX">${nf(M.fx.price, 2)}</div><div class="badge-row"><span class="chg ${cls(M.fx.chg_pct)}" data-f="chg-FX">${sgnPct(M.fx.chg_pct)}</span>${ddTag(fxDd).replace('KEY', 'FX')}</div></div>
@@ -598,7 +604,7 @@
       const tDd = t.high52 ? (t.price / t.high52 - 1) * 100 : 0;
       const cross = M.fx.price / t.price;
       cur['px-THB'] = t.price; cur['chg-THB'] = t.chg_pct; cur['dd-THB'] = tDd;
-      wl.push(`<div class="wl-row static">
+      wl.push(`<div class="wl-row" data-action="openChart" data-sym="USDTHB">
         <div class="wl-l"><div class="wl-tk">달러/바트</div><div class="wl-nm">USD/THB · 1฿ ${nf(cross, 2)}원</div></div>
         <div class="wl-spark">${sparkSVG(t.spark, t.chg_pct >= 0)}</div>
         <div class="wl-r"><div class="wl-px" data-f="px-THB">${nf(t.price, 2)}฿</div><div class="badge-row"><span class="chg ${cls(t.chg_pct)}" data-f="chg-THB">${sgnPct(t.chg_pct)}</span>${ddTag(tDd).replace('KEY', 'THB')}</div></div>
@@ -640,11 +646,35 @@
   function renderChartHead() {
     const M = state.market;
     const sym = state.symbol;
-    $('#symBar').innerHTML = SYMBOL_ORDER.map((s) => `<button class="sym-chip ${s === sym ? 'on' : ''}" data-action="sym" data-sym="${s}">${s}</button>`).join('');
+    $('#symBar').innerHTML = SYMBOL_ORDER.map((s) => `<button class="sym-chip ${s === sym ? 'on' : ''}" data-action="sym" data-sym="${s}">${SYM_LABEL[s] || s}</button>`).join('');
 
     const cur = {};
     let qh = '', specs = '';
-    if (sym === 'NDX' || sym === 'SPX') {
+    if (FX_META[sym]) {
+      const meta = FX_META[sym];
+      const d = M[meta.field];
+      if (d && d.price > 0) {
+        const hi = d.high52 || 0, lo = d.low52 || 0;
+        const hasRange = lo > 0 && hi > lo;
+        const ddv = hi ? (d.price / hi - 1) * 100 : 0;
+        const rng = hasRange ? rangePos(d.price, lo, hi) : 50;
+        cur['quote-px'] = d.price; cur['quote-chg'] = d.chg_pct; cur['quote-dd'] = ddv;
+        qh = `<div class="quote-head">
+        <div class="quote-l"><div class="quote-name">${meta.name}</div><div class="quote-sub">${meta.sub}</div></div>
+        <div class="quote-r"><div class="quote-px" data-f="quote-px">${nf(d.price, 2)}${meta.unit}</div><div class="quote-chg ${cls(d.chg_pct)}" data-f="quote-chg">${sgnPct(d.chg_pct)}</div><div class="badge-row"><span class="ddtag ${ddv < 0 ? 'down' : 'up'}" data-f="quote-dd">고점 ${pctStr(ddv, 1)}</span></div></div>
+      </div>`;
+        specs = `
+        <div class="spec"><div class="sl">1일 등락</div><div class="sv ${cls(d.chg_pct)}">${sgnPct(d.chg_pct)}</div><div class="ss">전일 ${d.prev_close != null ? nf(d.prev_close, 2) : '—'}</div></div>
+        <div class="spec"><div class="sl">52주 고점 대비</div><div class="sv ${ddv < 0 ? 'down' : 'up'}">${pctStr(ddv)}</div><div class="ss">고점 ${hi ? nf(hi, 2) : '—'}</div></div>
+        <div class="spec"><div class="sl">52주 범위</div><div class="sv">${hasRange ? rng.toFixed(0) + '%' : '—'}</div><div class="rng"><div class="fill" style="width:${rng.toFixed(1)}%"></div><div class="pin" style="left:${rng.toFixed(1)}%"></div></div><div class="rng-lab"><span>${lo ? nf(lo, 2) : '—'}</span><span>${hi ? nf(hi, 2) : '—'}</span></div></div>
+        <div class="spec"><div class="sl">52주 저점</div><div class="sv">${lo ? nf(lo, 2) : '—'}</div><div class="ss">${hasRange ? `저점 대비 +${((d.price / lo - 1) * 100).toFixed(1)}%` : '—'}</div></div>`;
+      } else {
+        qh = `<div class="quote-head">
+        <div class="quote-l"><div class="quote-name">${meta.name}</div><div class="quote-sub">${meta.sub}</div></div>
+        <div class="quote-r"><div class="quote-px">—</div><div class="quote-chg">시세 없음</div></div>
+      </div>`;
+      }
+    } else if (sym === 'NDX' || sym === 'SPX') {
       const d = M.indices[sym];
       const chgAbs = d.price - d.prev_close;
       const ddv = d.drawdown_52w_pct != null ? d.drawdown_52w_pct : d.dd_pct;
@@ -1748,8 +1778,8 @@
       if (act === 'sym') {
         setSymbol(el.dataset.sym);
       } else if (act === 'openChart') {
-        switchTab('chart');
         setSymbol(el.dataset.sym);
+        switchTab('chart');
       } else if (act === 'mode') {
         state.mode = el.dataset.mode;
         state.aAmt = null; state.aShares = null; state.sellPctB = null;

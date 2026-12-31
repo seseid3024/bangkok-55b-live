@@ -6,21 +6,21 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0E11">
 <title>온새미로</title>
-<link rel="icon" href="./assets/icon.png?v=23">
-<link rel="manifest" href="./manifest.webmanifest?v=23">
-<link rel="apple-touch-icon" href="./assets/icon-180.png?v=23">
+<link rel="icon" href="./assets/icon.png?v=24">
+<link rel="manifest" href="./manifest.webmanifest?v=24">
+<link rel="apple-touch-icon" href="./assets/icon-180.png?v=24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="온새미로">
-<link rel="stylesheet" href="./assets/style.css?v=23">
+<link rel="stylesheet" href="./assets/style.css?v=24">
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <img class="brand-icon" src="./assets/icon.png?v=23" alt="">
+      <img class="brand-icon" src="./assets/icon.png?v=24" alt="">
       <span class="brand-name">온새미로</span>
     </div>
     <nav class="top-nav" id="topNav">
@@ -46,17 +46,17 @@
     <span class="hfx-v" id="hfxNdxV" data-f="hfx-ndx">—</span>
     <span class="hfx-s"><span class="chg" id="hfxNdxC">—</span></span>
   </button>
-  <div class="hfx" id="hfxKrw">
+  <button type="button" class="hfx" id="hfxKrw" data-action="openChart" data-sym="USDKRW" aria-label="USD/KRW 차트 열기">
     <span class="hfx-l">USD/KRW</span>
     <span class="hfx-v" id="hfxKrwV" data-f="hfx-krw">—</span>
     <span class="hfx-s"><span class="chg" id="hfxKrwC">—</span></span>
-  </div>
-  <div class="hfx" id="hfxThb">
+  </button>
+  <button type="button" class="hfx" id="hfxThb" data-action="openChart" data-sym="USDTHB" aria-label="USD/THB 차트 열기">
     <span class="hfx-l">USD/THB</span>
     <span class="hfx-v" id="hfxThbV" data-f="hfx-thb">—</span>
     <span class="hfx-s"><span class="chg" id="hfxThbC">—</span></span>
     <span class="hfx-x" id="hfxKrwThb"></span>
-  </div>
+  </button>
 </section>
 
 <main class="wrap">
@@ -208,6 +208,6 @@
   </div>
 </div>
 
-<script src="./assets/app.js?v=23"></script>
+<script src="./assets/app.js?v=24"></script>
 </body>
 </html>

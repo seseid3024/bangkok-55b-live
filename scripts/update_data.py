@@ -50,6 +50,8 @@ TV_SYMBOL = {
     "SPYI": "CBOE:SPYI",
     "SCHD": "AMEX:SCHD",
     "VOO": "AMEX:VOO",
+    "USDKRW": "FX_IDC:USDKRW",
+    "USDTHB": "FX_IDC:USDTHB",
 }
 
 
