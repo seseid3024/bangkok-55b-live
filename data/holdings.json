@@ -1,29 +1,29 @@
 {
-  "as_of": "2026-12-31 07:17 KST",
-  "fx_ref": 1331.27,
+  "as_of": "2027-01-01 07:16 KST",
+  "fx_ref": 1333.4,
   "note": "Toss Securities snapshot — share counts only. Update numbers here after trades.",
   "portfolios": {
     "q9": {
       "code": "BKK QQQI+SGOV",
       "label": "QQQI+SGOV 관망",
       "buffer_krw": 0,
-      "ref_total_krw": 545518542,
-      "ref_net_monthly_krw": 3396672,
-      "ref_net_annual_krw": 40760058,
+      "ref_total_krw": 544167394,
+      "ref_net_monthly_krw": 3187259,
+      "ref_net_annual_krw": 38247108,
       "positions": [
         {
           "ticker": "QQQI",
           "shares": 3708,
-          "ref_price_usd": 49.88,
-          "ref_value_krw": 246225096,
-          "ref_weight_pct": 45.14
+          "ref_price_usd": 49.4,
+          "ref_value_krw": 244245812,
+          "ref_weight_pct": 44.88
         },
         {
           "ticker": "SGOV",
           "shares": 2239,
-          "ref_price_usd": 100.41,
-          "ref_value_krw": 299293446,
-          "ref_weight_pct": 54.86
+          "ref_price_usd": 100.46,
+          "ref_value_krw": 299921582,
+          "ref_weight_pct": 55.12
         }
       ]
     },
@@ -31,49 +31,49 @@
       "code": "BKK v8",
       "label": "v8 장기 기본형",
       "buffer_krw": 25000000,
-      "ref_total_krw": 542521714,
-      "ref_net_monthly_krw": 3369070,
-      "ref_net_annual_krw": 40428842,
+      "ref_total_krw": 537901910,
+      "ref_net_monthly_krw": 3335729,
+      "ref_net_annual_krw": 40028752,
       "positions": [
         {
           "ticker": "JEPQ",
           "shares": 1412,
           "target_weight": 0.2,
-          "ref_price_usd": 55.15,
-          "ref_value_krw": 103668391,
-          "ref_weight_pct": 19.11
+          "ref_price_usd": 54.04,
+          "ref_value_krw": 101744394,
+          "ref_weight_pct": 18.92
         },
         {
           "ticker": "GPIQ",
           "shares": 1485,
           "target_weight": 0.2,
-          "ref_price_usd": 52.15,
-          "ref_value_krw": 103097210,
-          "ref_weight_pct": 19.0
+          "ref_price_usd": 51.7,
+          "ref_value_krw": 102371118,
+          "ref_weight_pct": 19.03
         },
         {
           "ticker": "SPYI",
           "shares": 2301,
           "target_weight": 0.3,
-          "ref_price_usd": 50.55,
-          "ref_value_krw": 154832086,
-          "ref_weight_pct": 28.54
+          "ref_price_usd": 50.08,
+          "ref_value_krw": 153653122,
+          "ref_weight_pct": 28.57
         },
         {
           "ticker": "SCHD",
           "shares": 2253,
           "target_weight": 0.2,
-          "ref_price_usd": 34.71,
-          "ref_value_krw": 104107484,
-          "ref_weight_pct": 19.19
+          "ref_price_usd": 34.52,
+          "ref_value_krw": 103703265,
+          "ref_weight_pct": 19.28
         },
         {
           "ticker": "VOO",
           "shares": 58,
           "target_weight": 0.1,
-          "ref_price_usd": 671.08,
-          "ref_value_krw": 51816543,
-          "ref_weight_pct": 9.55
+          "ref_price_usd": 665.01,
+          "ref_value_krw": 51430011,
+          "ref_weight_pct": 9.56
         }
       ]
     }
@@ -113,8 +113,8 @@
     }
   },
   "fallback_yield_pct": {
-    "QQQI": 14.9,
-    "SGOV": 4.03,
+    "QQQI": 12.62,
+    "SGOV": 3.39,
     "JEPQ": 10.86,
     "GPIQ": 9.25,
     "SPYI": 10.43,
