@@ -1473,7 +1473,7 @@
     a += `<div class="card">${P.fixed_phases.map((f) => `<div class="rule-line"><span>${f.name} · ${f.period}<small>${f.d}</small></span><b>${f.v}</b></div>`).join('')}</div>`;
 
     a += sec('생활비 내역', P.living.total);
-    a += `<div class="card"><div class="lv-grid">${P.living.items.map(([nm, w, pct]) => `<span class="lv-chip">${nm} <b>${w}만</b><i>${pct}%</i></span>`).join('')}</div></div>`;
+    a += `<div class="card">${P.living.items.map(([nm, won, pct]) => `<div class="pl-bar"><span class="pl-bn">${nm}</span><span class="pl-bt"><span style="width:${(pct / 20 * 100).toFixed(1)}%"></span></span><span class="pl-bv">${won}만<i>${pct}%</i></span></div>`).join('')}</div>`;
 
     // ② 세금 · 건보
     const T = P.tax;
@@ -1489,9 +1489,9 @@
     b += sec('보험');
     b += `<div class="card"><div class="pl-ins">${P.insurance.domestic}</div><div class="divider"></div><div class="pl-ins"><b>${P.insurance.travel[0]}</b> · ${P.insurance.travel[2]}<br><span>${P.insurance.travel[1]}</span></div></div>`;
 
-    // ⑤ DTV · 금곡삼익3차 · 달러 직결
-    b += sec('DTV · 금곡삼익3차');
-    b += `<div class="card"><div class="pl-ins"><b>DTV</b> · ${P.dtv.visa}<br><span>${P.dtv.balance}</span></div><div class="divider"></div><div class="pl-ins"><b>금곡삼익3차</b> · ${P.dtv.house}</div></div>`;
+    // ⑤ DTV · 달러 직결
+    b += sec('DTV');
+    b += `<div class="card"><div class="pl-ins"><b>DTV</b> · ${P.dtv.visa}<br><span>${P.dtv.balance}</span></div></div>`;
 
     b += sec('달러 직결 생활비', '원화는 고정비만');
     b += `<div class="card">${P.dollar.flow.map(([t, d], i) => `<div class="chk"><span class="n">${i + 1}</span><div><div class="ct">${t}</div><div class="cs">${d}</div></div></div>`).join('')}<div class="pl-note">${P.dollar.card}<br>${P.dollar.krw}<br>${P.dollar.rule}</div></div>`;
