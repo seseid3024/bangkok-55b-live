@@ -1,6 +1,6 @@
 {
- "updated_at": "2027-01-01T00:28:34+09:00",
- "updated_ts": 1798730914,
+ "updated_at": "2027-01-01T01:28:24+09:00",
+ "updated_ts": 1798734504,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -10,9 +10,9 @@
  },
  "fx": {
   "symbol": "USD/KRW",
-  "price": 1327.92,
+  "price": 1328.81,
   "prev_close": 1330.55,
-  "chg_pct": -0.2,
+  "chg_pct": -0.13,
   "high52": 1587.7,
   "low52": 1308.56,
   "spark": [
@@ -38,15 +38,15 @@
    1333.25,
    1337.14,
    1330.55,
-   1327.92
+   1328.81
   ],
-  "asof": "2027-01-01T00:28:29+09:00"
+  "asof": "2027-01-01T01:28:17+09:00"
  },
  "fx_thb": {
   "symbol": "USD/THB",
-  "price": 34.05,
+  "price": 34.04,
   "prev_close": 33.99,
-  "chg_pct": 0.18,
+  "chg_pct": 0.15,
   "high52": 34.28,
   "low52": 30.82,
   "spark": [
@@ -72,9 +72,9 @@
    33.9,
    34.02,
    33.99,
-   34.05
+   34.04
   ],
-  "asof": "2027-01-01T00:28:24+09:00",
+  "asof": "2027-01-01T01:28:17+09:00",
   "source": "Yahoo Finance"
  },
  "indices": {
@@ -83,9 +83,9 @@
    "long_name": "NASDAQ-100",
    "currency": "USD",
    "exchange": "Nasdaq GIDS",
-   "price": 27332.8,
+   "price": 27132.04,
    "prev_close": 27555.18,
-   "chg_pct": -0.81,
+   "chg_pct": -1.54,
    "high52": 31361.37,
    "low52": 22841.42,
    "div_last": null,
@@ -122,14 +122,14 @@
     27528.26,
     28003.51,
     27755.77,
-    27332.8
+    27132.04
    ],
-   "asof": "2027-01-01T00:28:32+09:00",
+   "asof": "2027-01-01T01:28:22+09:00",
    "high_52w": 31361.37,
    "low_52w": 22841.42,
-   "drawdown_52w_pct": -12.85,
-   "pos_52w_pct": 52.72,
-   "dd_pct": -12.85,
+   "drawdown_52w_pct": -13.49,
+   "pos_52w_pct": 50.36,
+   "dd_pct": -13.49,
    "tv": "OANDA:NAS100USD"
   },
   "SPX": {
@@ -137,9 +137,9 @@
    "long_name": "S&P 500",
    "currency": "USD",
    "exchange": "SNP",
-   "price": 7286.33,
+   "price": 7242.36,
    "prev_close": 7331.44,
-   "chg_pct": -0.62,
+   "chg_pct": -1.22,
    "high52": 7844.52,
    "low52": 6316.91,
    "div_last": null,
@@ -176,14 +176,14 @@
     7318.07,
     7430.93,
     7393.4,
-    7286.33
+    7242.36
    ],
-   "asof": "2027-01-01T00:28:36+09:00",
+   "asof": "2027-01-01T01:28:26+09:00",
    "high_52w": 7844.52,
    "low_52w": 6316.91,
-   "drawdown_52w_pct": -7.12,
-   "pos_52w_pct": 63.46,
-   "dd_pct": -7.12,
+   "drawdown_52w_pct": -7.68,
+   "pos_52w_pct": 60.58,
+   "dd_pct": -7.68,
    "tv": "OANDA:SPX500USD"
   }
  },
@@ -193,17 +193,17 @@
    "long_name": "NEOS NASDAQ-100(R) High Income ETF",
    "currency": "USD",
    "exchange": "NasdaqGM",
-   "price": 49.55,
+   "price": 49.22,
    "prev_close": 49.88,
-   "chg_pct": -0.67,
+   "chg_pct": -1.32,
    "high52": 57.84,
    "low52": 45.31,
    "div_ttm": 6.944,
-   "yield_pct": 14.02,
+   "yield_pct": 14.11,
    "div_last": 0.584,
    "div_last_date": "2026-11-18",
    "div_per_year": 12,
-   "yield_last_pct": 14.14,
+   "yield_last_pct": 14.24,
    "spark": [
     56.61,
     56.27,
@@ -234,14 +234,14 @@
     49.76,
     50.51,
     50.18,
-    49.54
+    49.22
    ],
-   "asof": "2027-01-01T00:28:15+09:00",
+   "asof": "2027-01-01T01:28:15+09:00",
    "high_52w": 57.84,
    "low_52w": 45.31,
-   "drawdown_52w_pct": -14.33,
-   "pos_52w_pct": 33.84,
-   "dd_pct": -14.33,
+   "drawdown_52w_pct": -14.9,
+   "pos_52w_pct": 31.21,
+   "dd_pct": -14.9,
    "tv": "NASDAQ:QQQI"
   },
   "SGOV": {
@@ -292,7 +292,7 @@
     100.39,
     100.44
    ],
-   "asof": "2027-01-01T00:28:37+09:00",
+   "asof": "2027-01-01T01:28:26+09:00",
    "high_52w": 100.74,
    "low_52w": 100.28,
    "drawdown_52w_pct": -0.3,
@@ -305,17 +305,17 @@
    "long_name": "JPMorgan Nasdaq Equity Premium Income ETF",
    "currency": "USD",
    "exchange": "NasdaqGM",
-   "price": 54.09,
+   "price": 53.8,
    "prev_close": 55.15,
-   "chg_pct": -1.91,
+   "chg_pct": -2.45,
    "high52": 61.72,
    "low52": 50.52,
    "div_ttm": 7.037,
-   "yield_pct": 13.01,
+   "yield_pct": 13.08,
    "div_last": 0.64,
    "div_last_date": "2026-12-01",
    "div_per_year": 12,
-   "yield_last_pct": 14.2,
+   "yield_last_pct": 14.28,
    "spark": [
     61.27,
     61.09,
@@ -346,14 +346,14 @@
     54.92,
     55.57,
     55.42,
-    54.1
+    53.8
    ],
-   "asof": "2027-01-01T00:28:35+09:00",
+   "asof": "2027-01-01T01:28:26+09:00",
    "high_52w": 61.72,
    "low_52w": 50.52,
-   "drawdown_52w_pct": -12.36,
-   "pos_52w_pct": 31.88,
-   "dd_pct": -12.36,
+   "drawdown_52w_pct": -12.83,
+   "pos_52w_pct": 29.29,
+   "dd_pct": -12.83,
    "tv": "NASDAQ:JEPQ"
   },
   "GPIQ": {
@@ -361,17 +361,17 @@
    "long_name": "Goldman Sachs Nasdaq-100 Premiu",
    "currency": "USD",
    "exchange": "NasdaqGM",
-   "price": 51.81,
+   "price": 51.47,
    "prev_close": 52.15,
-   "chg_pct": -0.65,
+   "chg_pct": -1.31,
    "high52": 59.83,
    "low52": 47.55,
    "div_ttm": 5.749,
-   "yield_pct": 11.1,
+   "yield_pct": 11.17,
    "div_last": 0.451,
    "div_last_date": "2026-12-01",
    "div_per_year": 12,
-   "yield_last_pct": 10.45,
+   "yield_last_pct": 10.52,
    "spark": [
     58.55,
     58.19,
@@ -402,14 +402,14 @@
     52.05,
     52.84,
     52.49,
-    51.81
+    51.47
    ],
-   "asof": "2027-01-01T00:28:25+09:00",
+   "asof": "2027-01-01T01:28:21+09:00",
    "high_52w": 59.83,
    "low_52w": 47.55,
-   "drawdown_52w_pct": -13.4,
-   "pos_52w_pct": 34.69,
-   "dd_pct": -13.4,
+   "drawdown_52w_pct": -13.97,
+   "pos_52w_pct": 31.92,
+   "dd_pct": -13.97,
    "tv": "NASDAQ:GPIQ"
   },
   "SPYI": {
@@ -417,17 +417,17 @@
    "long_name": "Neos S&P 500(R) High Income ETF",
    "currency": "USD",
    "exchange": "Cboe US",
-   "price": 50.24,
+   "price": 49.95,
    "prev_close": 50.52,
-   "chg_pct": -0.54,
+   "chg_pct": -1.14,
    "high52": 54.47,
    "low52": 47.51,
    "div_ttm": 5.785,
-   "yield_pct": 11.51,
+   "yield_pct": 11.58,
    "div_last": 0.516,
    "div_last_date": "2026-11-18",
    "div_per_year": 12,
-   "yield_last_pct": 12.32,
+   "yield_last_pct": 12.4,
    "spark": [
     54.01,
     54.09,
@@ -458,14 +458,14 @@
     50.41,
     51.12,
     50.9,
-    50.24
+    49.94
    ],
-   "asof": "2027-01-01T00:28:12+09:00",
+   "asof": "2027-01-01T01:28:31+09:00",
    "high_52w": 54.47,
    "low_52w": 47.51,
-   "drawdown_52w_pct": -7.77,
-   "pos_52w_pct": 39.22,
-   "dd_pct": -7.77,
+   "drawdown_52w_pct": -8.3,
+   "pos_52w_pct": 35.06,
+   "dd_pct": -8.3,
    "tv": "CBOE:SPYI"
   },
   "SCHD": {
@@ -473,17 +473,17 @@
    "long_name": "Schwab U.S. Dividend Equity ETF",
    "currency": "USD",
    "exchange": "NYSEArca",
-   "price": 34.59,
+   "price": 34.44,
    "prev_close": 34.71,
-   "chg_pct": -0.36,
+   "chg_pct": -0.78,
    "high52": 36.38,
    "low52": 27.28,
    "div_ttm": 1.057,
-   "yield_pct": 3.06,
+   "yield_pct": 3.07,
    "div_last": 0.28,
    "div_last_date": "2026-12-09",
    "div_per_year": 4,
-   "yield_last_pct": 3.24,
+   "yield_last_pct": 3.25,
    "spark": [
     32.65,
     33.04,
@@ -514,14 +514,14 @@
     34.34,
     34.82,
     34.97,
-    34.58
+    34.44
    ],
-   "asof": "2027-01-01T00:28:41+09:00",
+   "asof": "2027-01-01T01:28:31+09:00",
    "high_52w": 36.38,
    "low_52w": 27.28,
-   "drawdown_52w_pct": -4.92,
-   "pos_52w_pct": 80.33,
-   "dd_pct": -4.92,
+   "drawdown_52w_pct": -5.33,
+   "pos_52w_pct": 78.68,
+   "dd_pct": -5.33,
    "tv": "AMEX:SCHD"
   },
   "VOO": {
@@ -529,13 +529,13 @@
    "long_name": "Vanguard S&P 500 ETF",
    "currency": "USD",
    "exchange": "NYSEArca",
-   "price": 667.01,
+   "price": 663.12,
    "prev_close": 670.86,
-   "chg_pct": -0.57,
+   "chg_pct": -1.15,
    "high52": 718.47,
    "low52": 578.46,
    "div_ttm": 7.701,
-   "yield_pct": 1.15,
+   "yield_pct": 1.16,
    "div_last": 2.044,
    "div_last_date": "2026-12-21",
    "div_per_year": 4,
@@ -570,14 +570,14 @@
     669.94,
     680.68,
     676.87,
-    667.01
+    663.12
    ],
-   "asof": "2027-01-01T00:28:41+09:00",
+   "asof": "2027-01-01T01:28:31+09:00",
    "high_52w": 718.47,
    "low_52w": 578.46,
-   "drawdown_52w_pct": -7.16,
-   "pos_52w_pct": 63.25,
-   "dd_pct": -7.16,
+   "drawdown_52w_pct": -7.7,
+   "pos_52w_pct": 60.47,
+   "dd_pct": -7.7,
    "tv": "AMEX:VOO"
   }
  },
@@ -632,7 +632,7 @@
    "source": "Yahoo"
   },
   "tnx": {
-   "value": 5.17,
+   "value": 5.18,
    "date": "2027-01-01",
    "source": "Yahoo"
   },
@@ -641,6 +641,6 @@
    "U.S. Treasury"
   ]
  },
- "market_asof": "2027-01-01T00:28:36+09:00",
+ "market_asof": "2027-01-01T01:28:26+09:00",
  "errors": []
 }
