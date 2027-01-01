@@ -251,14 +251,25 @@ def nyfed_effr() -> dict | None:
 
 
 def treasury_yields() -> dict | None:
-    year = datetime.now(timezone.utc).year
-    url = (
-        "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
-        f"daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve"
-        f"&field_tdr_date_value={year}&page&_format=csv"
-    )
-    txt = http_get(url, timeout=25, retries=2)
-    rows = list(csv.DictReader(io.StringIO(txt)))
+    this_year = datetime.now(timezone.utc).year
+    rows = []
+    for year in (this_year, this_year - 1):
+        url = (
+            "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+            f"daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve"
+            f"&field_tdr_date_value={year}&page&_format=csv"
+        )
+        try:
+            txt = http_get(url, timeout=25, retries=2)
+        except Exception:  # noqa: BLE001
+            continue
+        reader = csv.DictReader(io.StringIO(txt))
+        if not reader.fieldnames or "Date" not in reader.fieldnames:
+            continue
+        candidate = [r for r in reader if r.get("Date")]
+        if candidate:
+            rows = candidate
+            break
     if not rows:
         return None
     rows.sort(key=lambda r: datetime.strptime(r["Date"], "%m/%d/%Y"))
