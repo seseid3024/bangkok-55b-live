@@ -1,6 +1,6 @@
 {
- "updated_at": "2027-01-01T14:28:35+09:00",
- "updated_ts": 1798781315,
+ "updated_at": "2027-01-01T15:28:22+09:00",
+ "updated_ts": 1798784902,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -40,7 +40,7 @@
    1333.61,
    1326.8
   ],
-  "asof": "2027-01-01T14:12:52+09:00"
+  "asof": "2027-01-01T15:16:57+09:00"
  },
  "fx_thb": {
   "symbol": "USD/THB",
