@@ -397,9 +397,7 @@
     const M = state.market;
     const ageMin = (Date.now() - Date.parse(M.updated_at)) / 60000;
     const stale = !!M.stale || ageMin > 150;
-    const live = state.ws.on;
     $('#topStatus').innerHTML =
-      `<span class="live-pill ${live ? 'ws' : ''}" title="실시간 시세"><i class="${live ? 'blink' : 'dot stale'}"></i>${live ? '실시간' : '연결 중'}</span>` +
       `<span class="live-pill" title="마지막 시세 시각"><i class="dot ${stale ? 'stale' : ''}"></i>${fmtKstTime(M.updated_at)}</span>` +
       (stale ? '<span class="stale-chip">지연</span>' : '');
   }
