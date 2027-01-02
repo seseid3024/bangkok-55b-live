@@ -1,6 +1,6 @@
 {
- "updated_at": "2027-01-02T20:28:38+09:00",
- "updated_ts": 1798889318,
+ "updated_at": "2027-01-02T21:28:28+09:00",
+ "updated_ts": 1798892908,
  "stale": false,
  "sources": {
   "quotes": "Yahoo Finance chart API",
@@ -476,7 +476,7 @@
    "prev_close": 34.71,
    "chg_pct": -0.55,
    "high52": 36.38,
-   "low52": 27.28,
+   "low52": 27.74,
    "div_ttm": 1.057,
    "yield_pct": 3.06,
    "div_last": 0.28,
@@ -517,9 +517,9 @@
    ],
    "asof": "2027-01-01T06:00:00+09:00",
    "high_52w": 36.38,
-   "low_52w": 27.28,
+   "low_52w": 27.74,
    "drawdown_52w_pct": -5.11,
-   "pos_52w_pct": 79.56,
+   "pos_52w_pct": 78.47,
    "dd_pct": -5.11,
    "tv": "AMEX:SCHD"
   },
