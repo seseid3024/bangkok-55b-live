@@ -147,7 +147,7 @@ button.hfx:active { transform: scale(.99); }
   background: var(--surface); border: 1px solid var(--line-soft);
   border-radius: 10px; padding: 12px;
 }
-.card + .card { margin-top: 8px; }
+.card + .card { margin-top: 12px; }
 .sec {
   display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px;
   margin: 16px 2px 8px; min-height: 20px;
@@ -221,7 +221,7 @@ button.hfx:active { transform: scale(.99); }
 /* rates — 연준 기준금리 단일 히어로 게이지 */
 .rates-grid { min-width: 0; }
 .fed-hero {
-  position: relative; overflow: hidden; padding: 15px 15px 14px; border-radius: 14px;
+  position: relative; overflow: hidden; padding: 14px 15px 12px; border-radius: 14px;
   background:
     radial-gradient(130% 100% at 100% 0%, rgba(240, 160, 32, .10), transparent 58%),
     linear-gradient(180deg, #171D2B 0%, #10141D 100%);
@@ -244,13 +244,15 @@ button.hfx:active { transform: scale(.99); }
 .fed-badge.wait { color: #F5B84D; background: rgba(240, 160, 32, .12); border-color: rgba(240, 160, 32, .32); }
 .fed-badge.hit { color: #3DDBA8; background: rgba(0, 192, 135, .14); border-color: rgba(0, 192, 135, .42); }
 .fed-date { font-size: 10.5px; font-weight: 600; color: #98A1B2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fed-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; min-width: 0; }
 .fed-val {
-  font-size: 34px; font-weight: 800; color: var(--tx-hi); line-height: 1.08;
-  letter-spacing: -.035em; margin-top: 9px; white-space: nowrap; font-variant-numeric: tabular-nums; border-radius: 6px;
+  font-size: 29px; font-weight: 800; color: var(--tx-hi); line-height: 1.05;
+  letter-spacing: -.035em; white-space: nowrap; font-variant-numeric: tabular-nums; border-radius: 6px; min-width: 0;
 }
 .fed-val .tilde { color: var(--mut); font-weight: 700; margin: 0 1px; letter-spacing: -.01em; }
 .fed-val .pct { font-size: .5em; font-weight: 700; color: var(--tx); margin-left: 2px; letter-spacing: 0; }
-.fed-sub { font-size: 11.5px; font-weight: 600; color: #98A1B2; margin-top: 3px; white-space: nowrap; }
+.fed-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex: none; }
+.fed-sub { font-size: 10.5px; font-weight: 600; color: #98A1B2; line-height: 1.35; white-space: nowrap; }
 .fed-sub b { color: var(--tx); font-weight: 800; font-variant-numeric: tabular-nums; }
 .fed-gauge { margin-top: 34px; }
 .fed-track { position: relative; height: 10px; border-radius: 6px; background: #1B2130; box-shadow: 0 1px 2px rgba(0, 0, 0, .5) inset; }
@@ -281,7 +283,7 @@ button.hfx:active { transform: scale(.99); }
   content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
   border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid rgba(28, 36, 52, .95);
 }
-.fed-scale { position: relative; height: 21px; margin-top: 8px; }
+.fed-scale { position: relative; height: 18px; margin-top: 5px; }
 .fed-scale span {
   position: absolute; top: 0; font-size: 10px; font-weight: 700; line-height: 1.5;
   color: #8E96A6; white-space: nowrap; font-variant-numeric: tabular-nums;
@@ -289,9 +291,8 @@ button.hfx:active { transform: scale(.99); }
 .fed-s-lo { left: 0; }
 .fed-s-hi { right: 0; }
 .fed-s-tgt { transform: translateX(-50%); padding: 1px 5px; border-radius: 4px; color: #E8ECF4; background: rgba(255, 255, 255, .08); line-height: 1.3; }
-.fed-foot { margin-top: 9px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .06); }
-.fed-gap { font-size: 11.5px; font-weight: 700; color: #98A1B2; white-space: nowrap; }
-.fed-gap b { font-size: 12.5px; font-weight: 800; color: #F5B84D; margin-left: 2px; font-variant-numeric: tabular-nums; }
+.fed-gap { font-size: 10.5px; font-weight: 700; color: #98A1B2; line-height: 1.35; white-space: nowrap; }
+.fed-gap b { font-size: 11.5px; font-weight: 800; color: #F5B84D; margin-left: 1px; font-variant-numeric: tabular-nums; }
 .fed-gap.hit, .fed-gap.hit b { color: #3DDBA8; }
 
 /* drawdown gauge */
@@ -604,8 +605,8 @@ button.hfx:active { transform: scale(.99); }
   .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .kpi .v { font-size: 25px; }
   .m-grid { grid-template-columns: 1.15fr .85fr; gap: 14px; align-items: start; }
-  .fed-hero { padding: 18px 20px 16px; }
-  .fed-val { font-size: 38px; }
+  .fed-hero { padding: 15px 20px 14px; }
+  .fed-val { font-size: 32px; }
   .tv-chart { height: 620px; }
   .spec-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   .scen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -978,8 +979,13 @@ body {
 .hold-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 2px; }
 .hold-head b { font-size: 13px; font-weight: 800; color: var(--tx-hi); }
 .hold-head span { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--mut); white-space: nowrap; }
-.hold-sub { font-size: 10.8px; font-weight: 600; color: var(--mut); line-height: 1.45; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px solid var(--line-soft); word-break: keep-all; overflow-wrap: break-word; }
+.hold-sub { display: flex; flex-direction: column; gap: 0; font-size: 10.8px; font-weight: 600; color: var(--mut); line-height: 1.45; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px solid var(--line-soft); word-break: keep-all; overflow-wrap: break-word; }
+.hold-sub .hs-row { display: block; white-space: nowrap; }
 .hold-sub b { font-weight: 800; }
+
+/* 보유 현황 카드 사이 호흡 (모바일 1열에서도 두 카드가 붙지 않게) */
+.p-grid { display: grid; gap: 14px; }
+.p-col { min-width: 0; }
 
 .tax-blk + .divider { margin: 10px 0; }
 .tax-t { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 800; color: var(--tx-hi); margin-bottom: 2px; }

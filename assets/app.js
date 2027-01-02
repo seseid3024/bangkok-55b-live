@@ -471,8 +471,13 @@
           <span class="fed-date">${md(ft.date)}</span>
         </span>
       </div>
-      <div class="fed-val" data-f="rate-fed">${ft.low.toFixed(2)}<span class="tilde">~</span>${ft.high.toFixed(2)}<span class="pct">%</span></div>
-      <div class="fed-sub">실효 <b data-f="rate-effr">${effr}</b>%</div>
+      <div class="fed-row">
+        <div class="fed-val" data-f="rate-fed">${ft.low.toFixed(2)}<span class="tilde">~</span>${ft.high.toFixed(2)}<span class="pct">%</span></div>
+        <div class="fed-side">
+          <span class="fed-sub">실효 <b data-f="rate-effr">${effr}</b>%</span>
+          <span class="fed-gap ${hit ? 'hit' : ''}">${hit ? '3.50% 이하 도달 <b>충족</b>' : '3.50%까지 <b>' + gap + '%p</b>'}</span>
+        </div>
+      </div>
       <div class="fed-gauge" role="progressbar" aria-valuemin="${LO.toFixed(2)}" aria-valuemax="${HI.toFixed(2)}" aria-valuenow="${ft.high.toFixed(2)}" aria-valuetext="연준 기준금리 상단 ${ft.high.toFixed(2)}%, ${hit ? '3.50% 이하 도달' : '3.50%까지 ' + gap + '%p'}">
         <div class="fed-track">
           <div class="fed-zone" style="width:${tpos.toFixed(2)}%"></div>
@@ -486,9 +491,6 @@
           <span class="fed-s-tgt" style="left:${tpos.toFixed(2)}%">${RATE_FLOOR.toFixed(2)}%</span>
           <span class="fed-s-hi">${HI.toFixed(2)}%</span>
         </div>
-      </div>
-      <div class="fed-foot">
-        <span class="fed-gap ${hit ? 'hit' : ''}">${hit ? '3.50% 이하 도달 <b>충족</b>' : '3.50%까지 <b>' + gap + '%p</b>'}</span>
       </div>
     </div>`;
 
@@ -1265,7 +1267,7 @@
     const sm = (x) => (x >= 0 ? '+' : '−') + fm(x);
     const stress = (s) => `${s.loss_krw >= 1e8 ? '−' + (s.loss_krw / 1e8).toFixed(2) + '억' : '−' + Math.round(s.loss_krw / 1e4).toLocaleString('en-US') + '만'} (${s.pct.toFixed(1)}%)`;
     const head = (name, S, key, brief) => `<div class="hold-head"><b>${name}</b><span>₩${nf(Math.round(S.total))}</span></div>
-      <div class="hold-sub">${brief ? '' : `월 세후배당 ${fm(S.netM)} · 월 잔여 ${sm(S.leftM)} · `}−30% 하락 <b class="down">${stress(st[key])}</b> · 현금 ${(st[key].ammo_krw / 1e8).toFixed(2)}억</div>`;
+      <div class="hold-sub">${brief ? '' : `<span class="hs-row">월 세후배당 ${fm(S.netM)} · 월 잔여 ${sm(S.leftM)}</span>`}<span class="hs-row">−30% 하락 <b class="down">${stress(st[key])}</b> · 현금 ${(st[key].ammo_krw / 1e8).toFixed(2)}억</span></div>`;
 
     $('#assetKpi').innerHTML =
       `<div class="ak"><span class="ak-l">총 평가액</span><b class="ak-v">${eok(A.total)}</b></div>` +
