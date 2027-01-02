@@ -17,16 +17,122 @@
   const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'down' : '');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  function fmtKstTime(iso) {
+  /* ------------------------------------------------------------------ */
+  /* 현지 시간대 (Local Timezone) — 시각 표시는 모두 접속 기기의 시간대를 따른다 */
+  /* ------------------------------------------------------------------ */
+  // 접속 기기의 시간대(Intl). 읽지 못하거나 잘못된 값이면 서울으로 둔다.
+  function detectLocalTz() {
     try {
-      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
-      return parts;
-    } catch (e) { return '--:--'; }
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz) {
+        new Intl.DateTimeFormat('en-GB', { timeZone: tz }).format(new Date());
+        return tz;
+      }
+    } catch (e) { /* Intl 또는 시간대를 못 읽는 환경은 아래 기본값으로 */ }
+    return 'Asia/Seoul';
   }
-  function md(dateStr) {
-    if (!dateStr) return '';
-    const m = String(dateStr).match(/(\d{4})-(\d{2})-(\d{2})/);
-    return m ? `${Number(m[2])}/${Number(m[3])}` : String(dateStr);
+  const LOCAL_TZ = detectLocalTz();
+  // 정규장 안내에 쓰는 시간대 이름 — 짧고 자연스럽게
+  const TZ_LABEL = {
+    'Asia/Seoul': '한국', 'Asia/Bangkok': '태국(현지)', 'Asia/Tokyo': '일본',
+    'Asia/Ho_Chi_Minh': '베트남(현지)', 'Asia/Singapore': '싱가포르(현지)', 'Asia/Manila': '필리핀(현지)',
+    'Asia/Kuala_Lumpur': '말레이시아(현지)', 'Asia/Taipei': '대만(현지)', 'Asia/Hong_Kong': '홍콩(현지)',
+  };
+  function tzLabel(tz) { return TZ_LABEL[tz] || '현지'; }
+
+  // 타임스탬프 → UTC 밀리초. ISO 8601(오프셋 포함)과 'YYYY-MM-DD HH:mm KST' 표기를 모두 정확히 읽는다.
+  // 오프셋 표기가 없는 시각 문자열은 자료의 기준 시간대(KST, UTC+9)로 해석한다.
+  function parseTs(s) {
+    if (s == null) return NaN;
+    if (typeof s === 'number') return s;
+    const str = String(s).trim();
+    const m = str.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2}|KST)?$/);
+    if (!m) return Date.parse(str);
+    const y = +m[1], mo = +m[2], d = +m[3], hh = +m[4], mi = +m[5], ss = +(m[6] || 0);
+    const zone = m[7];
+    if (!zone || zone === 'KST') return Date.UTC(y, mo - 1, d, hh - 9, mi, ss);
+    if (zone === 'Z') return Date.UTC(y, mo - 1, d, hh, mi, ss);
+    const sign = zone.charAt(0) === '-' ? -1 : 1;
+    const z = zone.slice(1).replace(':', '');
+    const offMin = sign * (+z.slice(0, 2) * 60 + +z.slice(2, 4));
+    return Date.UTC(y, mo - 1, d, hh, mi, ss) - offMin * 60000;
+  }
+  function asOfMs(s) {
+    const t = parseTs(s);
+    return isFinite(t) ? t : 0;
+  }
+  // 현지 시간대 표시용 포맷터 (24시간제 00~23시)
+  const LOCAL_PART_FMT = (() => {
+    try {
+      return new Intl.DateTimeFormat('en-GB', {
+        timeZone: LOCAL_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+      });
+    } catch (e) { return null; }
+  })();
+  function localPartsOf(ms) {
+    if (!LOCAL_PART_FMT || !isFinite(ms)) return null;
+    try {
+      const p = {};
+      LOCAL_PART_FMT.formatToParts(new Date(ms)).forEach((x) => { if (x.type !== 'literal') p[x.type] = x.value; });
+      return { y: p.year, mo: p.month, d: p.day, hh: p.hour, mm: p.minute };
+    } catch (e) { return null; }
+  }
+  // 현지 시각 HH:mm (시세 시각 등)
+  function fmtLocalHM(s) {
+    const p = localPartsOf(parseTs(s));
+    return p ? `${p.hh}:${p.mm}` : '--:--';
+  }
+  // 현지 시각 YYYY-MM-DD HH:mm (보유 현황 기준 시각 등)
+  function fmtLocalYMDHM(s) {
+    const p = localPartsOf(parseTs(s));
+    return p ? `${p.y}-${p.mo}-${p.d} ${p.hh}:${p.mm}` : String(s == null ? '' : s);
+  }
+  // 현지 날짜 M/D — 날짜만 있는 달력일(공시일·분배금 지급일)은 시간대 변환 없이 그대로 표시
+  function fmtLocalMD(s) {
+    if (s == null || s === '') return '';
+    const str = String(s);
+    const m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return `${Number(m[2])}/${Number(m[3])}`;
+    const p = localPartsOf(parseTs(str));
+    return p ? `${Number(p.mo)}/${Number(p.d)}` : str;
+  }
+  // 특정 시간대의 벽시계 시각 → UTC 밀리초 (그 시각의 실제 오프셋을 Intl로 읽어 맞춘다)
+  function tzWallToMs(tz, y, mo, d, hh, mi) {
+    const readOff = (ms) => {
+      const p = {};
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+      }).formatToParts(new Date(ms)).forEach((x) => { if (x.type !== 'literal') p[x.type] = x.value; });
+      return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - ms;
+    };
+    const guess = Date.UTC(y, mo - 1, d, hh, mi);
+    const off1 = readOff(guess);
+    let ms = guess - off1;
+    const off2 = readOff(ms);
+    if (off2 !== off1) ms = guess - off2;
+    return ms;
+  }
+  // 미국 정규장(미 동부 09:30~16:00)을 현지 시간대 HH:mm~HH:mm으로 계산한다.
+  // 겨울 표준시(1월 15일)와 여름 서머타임(7월 15일) 두 기준일의 실제 오프셋을 쓴다.
+  let usHoursMemo = null;
+  function fmtUsRegularHours() {
+    if (usHoursMemo) return usHoursMemo;
+    const Y = new Date().getFullYear();
+    const range = (startMs) => {
+      const a = localPartsOf(startMs), b = localPartsOf(startMs + 6.5 * 3600 * 1000);
+      return (a && b) ? `${a.hh}:${a.mm}~${b.hh}:${b.mm}` : '--:--~--:--';
+    };
+    const std = range(tzWallToMs('America/New_York', Y, 1, 15, 9, 30));
+    const dst = range(tzWallToMs('America/New_York', Y, 7, 15, 9, 30));
+    const label = tzLabel(LOCAL_TZ) + ' 시각';
+    usHoursMemo = { label, std, dst, same: std === dst };
+    return usHoursMemo;
+  }
+  function usRegularRuleHtml() {
+    const u = fmtUsRegularHours();
+    return `미국 정규장 <b>지정가</b>만 — ${u.label} <b>${u.std}</b>${u.same ? '' : ` (서머타임 ${u.dst})`} · 프리·애프터 금지`;
   }
   function rangePos(price, low, high) {
     if (!(high > low)) return 50;
@@ -373,7 +479,7 @@
       autosize: true,
       symbol: tvSym,
       interval: 'D',
-      timezone: 'Asia/Seoul',
+      timezone: LOCAL_TZ, // 차트 X축·툴팁도 접속 기기 현지 시간대로
       theme: 'dark',
       style: '1',
       locale: 'kr',
@@ -395,10 +501,10 @@
   /* ------------------------------------------------------------------ */
   function renderTopStatus() {
     const M = state.market;
-    const ageMin = (Date.now() - Date.parse(M.updated_at)) / 60000;
+    const ageMin = (Date.now() - asOfMs(M.updated_at)) / 60000;
     const stale = !!M.stale || ageMin > 150;
     $('#topStatus').innerHTML =
-      `<span class="live-pill" title="마지막 시세 시각"><i class="dot ${stale ? 'stale' : ''}"></i>${fmtKstTime(M.updated_at)}</span>` +
+      `<span class="live-pill" title="마지막 시세 시각"><i class="dot ${stale ? 'stale' : ''}"></i>${fmtLocalHM(M.updated_at)}</span>` +
       (stale ? '<span class="stale-chip">지연</span>' : '');
   }
 
@@ -466,7 +572,7 @@
         <span class="fed-lab">연준 기준금리</span>
         <span class="fed-head-r">
           <span class="fed-badge ${hit ? 'hit' : 'wait'}"><i></i>${hit ? '목표 도달' : '대기'}</span>
-          <span class="fed-date">${md(ft.date)}</span>
+          <span class="fed-date">${fmtLocalMD(ft.date)}</span>
         </span>
       </div>
       <div class="fed-row">
@@ -610,7 +716,7 @@
       specs = `
         <div class="spec"><div class="sl">1일 등락</div><div class="sv ${cls(e.chg_pct)}">${sgnPct(e.chg_pct)}</div><div class="ss">전일 $${nf(e.prev_close, 2)}</div></div>
         <div class="spec"><div class="sl">52주 고점 대비</div><div class="sv ${ddv < 0 ? 'down' : 'up'}">${pctStr(ddv)}</div><div class="ss">고점 $${nf(e.high52, 2)}</div></div>
-        <div class="spec"><div class="sl">배당률</div><div class="sv">${(e.yield_last_pct != null ? e.yield_last_pct : y).toFixed(2)}%</div><div class="ss">${e.div_last ? `최근 분배 $${e.div_last.toFixed(3)} (${md(e.div_last_date)}) · 1년 평균 ${y.toFixed(2)}%` : `최근 1년 주당 $${(e.div_ttm || 0).toFixed(3)}`}</div></div>
+        <div class="spec"><div class="sl">배당률</div><div class="sv">${(e.yield_last_pct != null ? e.yield_last_pct : y).toFixed(2)}%</div><div class="ss">${e.div_last ? `최근 분배 $${e.div_last.toFixed(3)} (${fmtLocalMD(e.div_last_date)}) · 1년 평균 ${y.toFixed(2)}%` : `최근 1년 주당 $${(e.div_ttm || 0).toFixed(3)}`}</div></div>
         <div class="spec"><div class="sl">52주 범위</div><div class="sv">${rng.toFixed(0)}%</div><div class="rng"><div class="fill" style="width:${rng.toFixed(1)}%"></div><div class="pin" style="left:${rng.toFixed(1)}%"></div></div><div class="rng-lab"><span>${nf(e.low52, 2)}</span><span>${nf(e.high52, 2)}</span></div></div>`;
     }
     $('#quoteHead').innerHTML = qh;
@@ -725,7 +831,7 @@
     const nOv = Object.keys(state.overrides).length;
     let h = `<div class="calc-tools"><button class="link-btn ${state.manualOpen ? '' : 'mut'}" data-action="manual">${state.manualOpen ? '▾' : '▸'} 호가 직접 입력 (증권사 시세로 바꾸기)</button><span class="sp"></span>${nOv ? `<span class="dim" style="font-size:10.5px;font-weight:700">${nOv}개 바꿈</span>` : ''}<button class="link-btn mut" data-action="reset-px" ${nOv ? '' : 'style="visibility:hidden"'}>초기화</button></div>`;
     h += `<div class="manual ${state.manualOpen ? 'open' : ''}">`;
-    h += `<div class="manual-note">주문 직전 증권사 호가를 넣으면 그 가격으로 주수를 다시 계산합니다. 비워두면 최근 시세(${fmtKstTime(M.updated_at)} 기준)로 계산합니다.</div>`;
+    h += `<div class="manual-note">주문 직전 증권사 호가를 넣으면 그 가격으로 주수를 다시 계산합니다. 비워두면 최근 시세(${fmtLocalHM(M.updated_at)} 기준)로 계산합니다.</div>`;
     h += '<div class="manual-grid">';
     keys.forEach((k) => {
       const ov = state.overrides[k];
@@ -786,11 +892,11 @@
       '원금 매도 0원',
     ];
     const items = state.mode === 'A' ? [
-      '미국 정규장 <b>지정가</b>만 — 한국 시각 <b>23:30~06:00</b> (서머타임 22:30~05:00) · 프리·애프터 금지',
+      usRegularRuleHtml(),
       'SGOV 매도 체결 → <b>예수금(USD)</b> 확인 → 목표 ETF 순차 지정가 매수',
       `<b>QQQI ${nf(qqqiShares)}주 매도 0주</b> · 물타기 금지 · SGOV <b>3.0억</b>으로만 기본형 매수 · 마지막 <b>0.25억</b>은 버퍼`,
     ] : [
-      '미국 정규장 <b>지정가</b>만 — 한국 시각 <b>23:30~06:00</b> (서머타임 22:30~05:00) · 프리·애프터 금지',
+      usRegularRuleHtml(),
       '기본형 5종 지정가 매도 → <b>예수금(USD)</b> 확인 → SGOV(또는 QQQI+SGOV) 순차 지정가 매수',
       '해외주식 <b>양도세</b> — 연 250만 원 공제 후 차익 22% · 매도 전 연간 실현손익 확인 · 기존 버퍼 <b>0.25억</b>은 SGOV에 합산',
     ];
@@ -1250,7 +1356,7 @@
     renderCalcManual();
     renderRules();
     renderStages();
-    $('#calcMeta').textContent = `${fmtKstTime(state.market.updated_at)} 시세`;
+    $('#calcMeta').textContent = `${fmtLocalHM(state.market.updated_at)} 시세`;
   }
 
   /* ------------------------------------------------------------------ */
@@ -1306,7 +1412,7 @@
     h2 += '</div>';
     $('#v8Card').innerHTML = h2;
 
-    $('#holdMeta').textContent = `${H.as_of.replace(' KST', '')} 기준`;
+    $('#holdMeta').textContent = `${fmtLocalYMDHM(H.as_of)} 기준`;
     $('#checkCard').innerHTML = CHECKS.map(([t, s2], i) => `<div class="chk"><span class="n">${i + 1}</span><div><div class="ct">${t}</div><div class="cs">${s2}</div></div></div>`).join('');
   }
 
@@ -1372,7 +1478,7 @@
   }
   // 시세 파일을 새로 받은 뒤, 그보다 나중에 들어온 체결가를 다시 얹는다
   function reapplyTicks() {
-    const base = Date.parse(state.market.updated_at) || 0;
+    const base = asOfMs(state.market.updated_at);
     Object.keys(state.ticks).forEach((sym) => {
       const t = state.ticks[sym];
       if (t.at >= base - 60000) applyTick(sym, t);
@@ -1446,7 +1552,7 @@
       renderCalcBody();
       renderStages();
       updateEgg();
-      $('#calcMeta').textContent = `${fmtKstTime(state.market.updated_at)} 시세`;
+      $('#calcMeta').textContent = `${fmtLocalHM(state.market.updated_at)} 시세`;
       if (!typing) renderCalcTop();
     } else if (state.tab === 'portfolio') { renderPortfolio(); renderPlan(); }
   }
