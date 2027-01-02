@@ -448,36 +448,49 @@
     const pfBtn = $('#pfNow');
     if (pfBtn) pfBtn.classList.toggle('rate-on', t.rateSw);
 
-    // rates
+    // rates — 연준 기준금리 단일 히어로 게이지 (Apple HIG capacity gauge + M3 stop indicator)
     const R = M.rates;
     const cur = {};
-    const cells = [
-      { f: 'rate-fed', k: '연준 기준금리', big: `${R.fed_target.low.toFixed(2)}~${R.fed_target.high.toFixed(2)}%`, range: true, val: R.fed_target.high, sub: `실효 ${R.fed_effr.value.toFixed(2)}% · ${md(R.fed_target.date)}` },
-      { f: 'rate-3m', k: '미 국채 3개월', big: `${R.us3m.value.toFixed(2)}%`, val: R.us3m.value, sub: md(R.us3m.date) },
-      { f: 'rate-2y', k: '미 국채 2년', big: `${R.us2y.value.toFixed(2)}%`, val: R.us2y.value, sub: md(R.us2y.date) },
-      { f: 'rate-10y', k: '미 국채 10년', big: `${R.us10y.value.toFixed(2)}%`, val: R.us10y.value, sub: md(R.us10y.date) },
-    ];
-    const LO = 3.0, HI = 5.5, tpos = (RATE_FLOOR - LO) / (HI - LO) * 100;
-    let rh = '';
-    cells.forEach((c) => {
-      cur[c.f] = c.val;
-      const pos = clamp((c.val - LO) / (HI - LO) * 100, 0, 100);
-      const above = c.val > RATE_FLOOR;
-      const a = Math.min(pos, tpos), b = Math.max(pos, tpos);
-      rh += `<div class="rate">
-        <div class="rl">${c.k}</div>
-        <div class="rv ${c.range ? 'range' : ''}" data-f="${c.f}">${c.big}</div>
-        <div class="rs">${c.sub}</div>
-        <div class="rate-bar">
-          <div class="fill ${above ? 'above' : 'below'}" style="left:${a.toFixed(1)}%;width:${(b - a).toFixed(1)}%"></div>
-          <div class="tgt" style="left:${tpos}%"></div>
-          <div class="pin ${above ? 'above' : 'below'}" style="left:${pos.toFixed(1)}%"></div>
+    const ft = R.fed_target;
+    const LO = 2.5, HI = 5.5;
+    const pos = clamp((ft.high - LO) / (HI - LO) * 100, 0, 100);
+    const tpos = clamp((RATE_FLOOR - LO) / (HI - LO) * 100, 0, 100);
+    const hit = !!t.rateSw;
+    const gap = Math.max(0, ft.high - RATE_FLOOR).toFixed(2);
+    const effr = R.fed_effr && R.fed_effr.value != null ? Number(R.fed_effr.value).toFixed(2) : '—';
+    const labPos = clamp(pos, 12, 88);
+    let fillBg = 'linear-gradient(90deg, rgba(0,192,135,.55) 0%, #00C087 100%)';
+    if (!hit && pos > tpos) fillBg = `linear-gradient(90deg, rgba(0,192,135,.55) 0%, rgba(0,192,135,.85) ${(tpos / pos * 100).toFixed(1)}%, #F0A020 100%)`;
+    cur['rate-fed'] = ft.high;
+    if (R.fed_effr && R.fed_effr.value != null) cur['rate-effr'] = R.fed_effr.value;
+    $('#ratesGrid').innerHTML = `<div class="fed ${hit ? 'hit' : 'wait'}">
+      <div class="fed-head">
+        <span class="fed-lab">연준 기준금리</span>
+        <span class="fed-head-r">
+          <span class="fed-badge ${hit ? 'hit' : 'wait'}"><i></i>${hit ? '목표 도달' : '대기'}</span>
+          <span class="fed-date">${md(ft.date)}</span>
+        </span>
+      </div>
+      <div class="fed-val" data-f="rate-fed">${ft.low.toFixed(2)}<span class="tilde">~</span>${ft.high.toFixed(2)}<span class="pct">%</span></div>
+      <div class="fed-sub">실효 <b data-f="rate-effr">${effr}</b>%</div>
+      <div class="fed-gauge" role="progressbar" aria-valuemin="${LO.toFixed(2)}" aria-valuemax="${HI.toFixed(2)}" aria-valuenow="${ft.high.toFixed(2)}" aria-valuetext="연준 기준금리 상단 ${ft.high.toFixed(2)}%, ${hit ? '3.50% 이하 도달' : '3.50%까지 ' + gap + '%p'}">
+        <div class="fed-track">
+          <div class="fed-zone" style="width:${tpos.toFixed(2)}%"></div>
+          <div class="fed-fill" style="width:${pos.toFixed(2)}%;background:${fillBg}"></div>
+          <div class="fed-tgt" style="left:${tpos.toFixed(2)}%"></div>
+          <div class="fed-dot ${hit ? 'hit' : ''}" style="left:${pos.toFixed(2)}%"></div>
+          <div class="fed-bubble" style="left:${labPos.toFixed(2)}%">${ft.high.toFixed(2)}%</div>
         </div>
-        <div class="rd ${above ? 'above' : 'below'}">${above ? `3.50%까지 ${(c.val - RATE_FLOOR).toFixed(2)}%p` : `3.50% 아래 ${(RATE_FLOOR - c.val).toFixed(2)}%p`}</div>
-      </div>`;
-    });
-    $('#ratesGrid').innerHTML = rh;
-    $('#ratesMeta').textContent = `${md(R.us10y.date)} 기준`;
+        <div class="fed-scale">
+          <span class="fed-s-lo">${LO.toFixed(2)}%</span>
+          <span class="fed-s-tgt" style="left:${tpos.toFixed(2)}%">${RATE_FLOOR.toFixed(2)}%</span>
+          <span class="fed-s-hi">${HI.toFixed(2)}%</span>
+        </div>
+      </div>
+      <div class="fed-foot">
+        <span class="fed-gap ${hit ? 'hit' : ''}">${hit ? '3.50% 이하 도달 <b>충족</b>' : '3.50%까지 <b>' + gap + '%p</b>'}</span>
+      </div>
+    </div>`;
 
     // watchlist
     const heldMap = {};
