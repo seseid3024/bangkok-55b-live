@@ -65,8 +65,8 @@
   const SYMBOL_ORDER = ['NDX', 'USDKRW', 'USDTHB', 'QQQI', 'SGOV', 'JEPQ', 'GPIQ', 'SPYI', 'SCHD', 'VOO'];
   const SYM_LABEL = { USDKRW: 'USD/KRW', USDTHB: 'USD/THB' };
   const SHORT_NAME = {
-    QQQI: 'NEOS Nasdaq-100 High Income', SGOV: 'iShares 0-3M Treasury',
-    JEPQ: 'JPMorgan Nasdaq Equity Premium', GPIQ: 'Goldman Sachs Nasdaq-100 Premium',
+    QQQI: 'NEOS Nasdaq-100 Income', SGOV: 'iShares 0-3M Treasury',
+    JEPQ: 'JPMorgan Nasdaq Premium', GPIQ: 'GS Nasdaq-100 Premium',
     SPYI: 'NEOS S&P 500 High Income', SCHD: 'Schwab US Dividend Equity', VOO: 'Vanguard S&P 500',
   };
   const COLORS = {
@@ -632,7 +632,7 @@
       <button class="${state.mode === 'A' ? 'on' : ''}" data-action="mode" data-mode="A">관망안 → 기본형</button>
       <button class="${state.mode === 'B' ? 'on' : ''}" data-action="mode" data-mode="B">기본형 → 관망안</button>
     </div>`;
-    h += `<div class="calc-now"><span>나스닥100</span> <b class="${ndx.dd_pct < 0 ? 'down' : 'up'}">${pctStr(ndx.dd_pct)}</b> <span>고점 대비</span><em>·</em><span>기준금리</span> <b>${ft.low.toFixed(2)}~${ft.high.toFixed(2)}%</b><em>·</em><span>환율</span> <b>${nf(pr.FX, 2)}</b></div>`;
+    h += `<div class="calc-now"><span class="cn"><span>나스닥100</span><b class="${ndx.dd_pct < 0 ? 'down' : 'up'}">${pctStr(ndx.dd_pct)}</b><span>고점 대비</span></span><span class="cn"><span>기준금리</span><b>${ft.low.toFixed(2)}~${ft.high.toFixed(2)}%</b></span><span class="cn"><span>환율</span><b>${nf(pr.FX, 2)}</b></span></div>`;
     if (state.mode === 'A') {
       const sc = SCEN_A[state.scenA];
       h += `<div class="calc-picked"><b>${sc.title}</b><span>${sc.short}</span></div>`;
@@ -703,7 +703,7 @@
       const c = computeTicket();
       const sr = c.sell[0];
       h = `<div class="calc-inputs">
-        <div class="field"><label>매도 금액 (원)</label><input data-input="amt" inputmode="numeric" value="${Math.round(sr.krw)}"></div>
+        <div class="field"><label>매도 금액 (원)</label><input data-input="amt" inputmode="numeric" value="${nf(Math.round(sr.krw))}"></div>
         <div class="field"><label>SGOV 매도 주수</label><input data-input="shares" inputmode="numeric" value="${sr.shares}"></div>
       </div>
       <div class="calc-tools"><button class="link-btn" data-action="reset-amt">기본값으로</button><span class="sp"></span><span class="dim" style="font-size:10.5px;font-weight:600">금액 · 주수 둘 중 하나만 바꿔도 즉시 재계산</span></div>`;
@@ -1465,11 +1465,12 @@
     g += `<line x1="8" y1="${fy.toFixed(1)}" x2="${W - 6}" y2="${fy.toFixed(1)}" stroke="#787B86" stroke-dasharray="3 4"/>`;
     vals.forEach((v, i) => {
       const x = 14 + i * 28, m = i + 1;
+      const below = v < fixedLine;
       const isMin = m === minMonth, isMax = m === maxMonth;
-      const col = isMin ? '#F6465D' : isMax ? '#F0A020' : 'rgba(46,155,255,.55)';
+      const col = below ? '#F6465D' : isMax ? '#F0A020' : 'rgba(46,155,255,.55)';
       const by = y(v);
       g += `<rect x="${x}" y="${by.toFixed(1)}" width="16" height="${(base - by).toFixed(1)}" rx="3" fill="${col}"/>`;
-      g += `<text x="${x + 8}" y="${base + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="${isMin || isMax ? col : '#787B86'}">${m}</text>`;
+      g += `<text x="${x + 8}" y="${base + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="${below ? '#F6465D' : isMax ? col : '#787B86'}">${m}</text>`;
       if (isMin || isMax) g += `<text x="${x + 8}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${col}">${Math.round(v)}</text>`;
     });
     return `<svg class="pl-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 세후 배당">${g}</svg>`;
@@ -1483,21 +1484,24 @@
     const sec = (t, meta) => `<div class="sec"><b>${t}</b>${meta ? `<span class="meta">${meta}</span>` : ''}</div>`;
     const lines = (rows) => rows.map(([l, v]) => `<div class="rule-line"><span>${l}</span><b>${v}</b></div>`).join('');
     const won = (v) => '₩' + nf(Math.round(v));
-    const neg = (v) => '−₩' + nf(Math.round(v));
     const manS = (v) => (v >= 0 ? '+' : '−') + man(Math.abs(v));
     const m1 = (v) => Number(v).toFixed(1) + '만';
     let a = '', b = '';
 
-    // ① 월 현금흐름 — holdings.json 실측 + 지금 시세
-    const wht = S.grossY - S.netY;
-    const localY = S.grossY * H.tax.local_of_gross;
+    // ① 월 현금흐름 — holdings.json 실측 + 지금 시세 (위에서 아래로 빼면 그대로 연 잔여)
+    const grossShown = Math.round(S.grossY);
+    const whtShown = Math.round(S.grossY - S.netY);
+    const netShown = grossShown - whtShown;
+    const localShown = Math.round(S.grossY * H.tax.local_of_gross);
+    const thaiShown = Math.round(S.thaiM * 12);
+    const fixedShown = Math.round(S.fixedM * 12);
     const cf = [
-      ['세전 배당 (연)', won(S.grossY)],
-      ['미국 원천 15%', neg(wht)],
-      ['지방소득세', neg(localY)],
-      ['실수령 (연)', won(S.netY)],
-      ['태국세 (연)', neg(S.thaiM * 12)],
-      ['월 고정비', '−' + man(S.fixedM)],
+      ['세전 배당 (연)', won(grossShown)],
+      ['미국 원천 15%', '−₩' + nf(whtShown)],
+      ['실수령 (연)', won(netShown)],
+      ['지방소득세 (연)', '−₩' + nf(localShown)],
+      ['태국세 (연)', '−₩' + nf(thaiShown)],
+      ['월 고정비 ×12', '−₩' + nf(fixedShown)],
     ];
     a += sec('월 현금흐름') + `<div class="card">${lines(cf)}</div>`;
 
@@ -1506,11 +1510,13 @@
     const unit = S.netM / 1e4;
     const vals = md.values.map((v) => v / avg0 * unit);
     const fixedLine = S.fixedM / 1e4;
-    const shortN = vals.filter((v) => v < fixedLine).length;
+    const shortMonths = [];
+    vals.forEach((v, i) => { if (v < fixedLine) shortMonths.push(i + 1); });
+    const shortN = shortMonths.length;
     a += sec('월별 세후 배당');
     a += `<div class="card">${barChart(vals, fixedLine, md.min_month, md.max_month)}
-      <div class="pl-legend"><span><i style="background:#F6465D"></i>최저 ${md.min_month}월 <b>${m1(vals[md.min_month - 1])}</b></span><span><i style="background:#F0A020"></i>최고 ${md.max_month}월 <b>${m1(vals[md.max_month - 1])}</b></span><span>평균 <b>${m1(unit)}</b></span></div>
-      <div class="pl-note">점선 = 월 고정비 ${m1(fixedLine)} · ${shortN}개월 부족</div></div>`;
+      <div class="pl-legend"><span><i style="background:#F6465D"></i>부족 ${shortN}개월 ${shortMonths.join('·')}월</span><span><i style="background:#F0A020"></i>최고 ${md.max_month}월 <b>${m1(vals[md.max_month - 1])}</b></span><span>평균 <b>${m1(unit)}</b></span></div>
+      <div class="pl-note">점선 = 월 고정비 ${m1(fixedLine)} · 최저 ${md.min_month}월 ${m1(vals[md.min_month - 1])}</div></div>`;
 
     a += sec('생활비 내역', P.living.total);
     a += `<div class="card">${P.living.items.map(([nm, won, pct]) => `<div class="pl-bar"><span class="pl-bn">${nm}</span><span class="pl-bt"><span style="width:${(pct / 20 * 100).toFixed(1)}%"></span></span><span class="pl-bv">${won}만<i>${pct}%</i></span></div>`).join('')}</div>`;
@@ -1643,7 +1649,7 @@
       if (el) el.value = c.sell[0].shares;
     } else if (otherKind === 'amt') {
       const el = document.querySelector('[data-input="amt"]');
-      if (el) el.value = Math.round(c.sell[0].krw);
+      if (el) el.value = nf(Math.round(c.sell[0].krw));
     }
   }
 
@@ -1726,8 +1732,24 @@
       if (!t.dataset || !t.dataset.input || !state.market) return;
       const kind = t.dataset.input;
       if (kind === 'amt') {
-        const v = parseFloat(t.value.replace(/[^0-9.]/g, ''));
+        const caret0 = t.selectionStart == null ? t.value.length : t.selectionStart;
+        const before = (t.value.slice(0, caret0).match(/[0-9]/g) || []).length;
+        const digits = t.value.replace(/[^0-9]/g, '');
+        const v = digits ? parseFloat(digits) : NaN;
         if (isFinite(v) && v > 0) { state.aAmt = v; state.aShares = null; } else { state.aAmt = null; }
+        const shown = digits ? nf(v) : '';
+        if (t.value !== shown) {
+          t.value = shown;
+          let pos = 0, seen = 0;
+          if (before > 0) {
+            for (let i = 0; i < shown.length; i++) {
+              if (shown[i] >= '0' && shown[i] <= '9') seen++;
+              pos = i + 1;
+              if (seen >= before) break;
+            }
+          }
+          try { t.setSelectionRange(pos, pos); } catch (e) { /* noop */ }
+        }
         refreshCalcAfterInput('shares');
       } else if (kind === 'shares') {
         const v = parseInt(t.value.replace(/[^0-9]/g, ''), 10);

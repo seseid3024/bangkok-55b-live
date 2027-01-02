@@ -353,7 +353,7 @@ button.hfx:active { transform: scale(.99); }
 .wl-l { min-width: 0; }
 .wl-tk { font-size: 14px; font-weight: 800; color: var(--tx-hi); letter-spacing: .01em; }
 .wl-tk i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--accent); margin-left: 5px; }
-.wl-nm { font-size: 10.5px; font-weight: 500; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.wl-nm { font-size: 10.5px; font-weight: 500; color: var(--mut); white-space: normal; overflow-wrap: break-word; line-height: 1.35; margin-top: 1px; }
 .wl-spark { display: flex; align-items: center; justify-content: center; }
 .wl-r { text-align: right; }
 .wl-px { font-size: 13.5px; font-weight: 700; color: var(--tx-hi); white-space: nowrap; }
@@ -409,12 +409,13 @@ button.hfx:active { transform: scale(.99); }
 .scen.on .s { color: #9BB6FF; }
 
 .calc-status { display: flex; align-items: center; gap: 8px; margin: 10px 0 8px; flex-wrap: wrap; }
-.calc-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--mut); }
+.calc-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 0; margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--mut); }
+.calc-now .cn { display: inline-flex; align-items: baseline; gap: 3px; flex: none; white-space: nowrap; }
+.calc-now .cn:not(:last-child)::after { content: '·'; color: var(--line); margin: 0 4px 0 5px; font-style: normal; font-weight: 700; }
 .calc-now b { color: var(--tx-hi); font-weight: 800; }
 .calc-now b.down { color: var(--down); }
 .calc-now b.up { color: var(--up); }
 .calc-now span { color: var(--dim); }
-.calc-now em { font-style: normal; color: var(--line); margin: 0 2px; }
 .calc-note { font-size: 10.5px; font-weight: 700; color: var(--amber); margin-top: 6px; padding: 0 2px; }
 .exec-badge { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; padding: 4px 8px; border-radius: 5px; white-space: nowrap; }
 .exec-badge.ready { background: var(--up-bg); color: var(--up); border: 1px solid rgba(0, 192, 135, .35); }
